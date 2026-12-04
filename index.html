@@ -1,0 +1,1304 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>/* 12-04 media-c: Whop's checkout can come back as ?receipt_id=…&checkout_status=success without our ?bought=1 (bizz-n18 live test). Read that as bought=1 and drop Whop's payment ids from the address, before any other script or the counter runs. */(function(){try{var q=new URLSearchParams(location.search);if(q.get('checkout_status')!=='success')return;['receipt_id','payment_id','checkout_status','status','state_id'].forEach(function(k){q.delete(k);});q.set('bought','1');history.replaceState(null,'',location.pathname+'?'+q.toString()+location.hash);}catch(e){}})();</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Axle Plan · front and rear axle weight for your van or truck build</title>
+<meta name="description" content="Plan where each part of a camper van, truck camper or overland build sits, and see the load on the front and rear axle against your door-sticker ratings before you build. An estimate to take to the scale. Free, no sign-up.">
+<link rel="canonical" href="https://samsbench.com/axle-plan/">
+<meta property="og:title" content="Axle Plan: what each axle carries, before you build">
+<meta property="og:description" content="Drag the batteries, water, bed and roof rack to where they'll sit. See front and rear axle load against your door sticker, and what moving something a foot changes. Free, no sign-up.">
+<meta property="og:image" content="https://samsbench.com/axle-plan/og.png">
+<meta property="og:url" content="https://samsbench.com/axle-plan/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f3efe6">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f3efe6; --card:#fffdf8; --ink:#16181b; --line:#d8d0bf; --rule:#b9ae98;
+  --yel:#f2b705; --yelbg:#fff1c2; --red:#b3261e; --redbg:#fbe1dd; --green:#1e6b3a; --greenbg:#dcefe1; --amber:#7a4f00; --amberbg:#ffecb8;
+  --blue:#1f4e8c; --asphalt:#2a2d31; --body-c:#5e6670;
+  --r:10px;
+  --disp:'Barlow Condensed', 'Arial Narrow', 'Roboto Condensed', Impact, sans-serif;
+  --body:system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --mono:ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --paper:#141518; --card:#1d1f23; --ink:#f1ede4; --line:#3c3f45; --rule:#5b5f66; --yel:#f5c33b; --yelbg:#3d3214; --red:#ff8a7e; --redbg:#3f1c19;
+         --green:#7fd39a; --greenbg:#17321f; --amber:#ffcf6b; --amberbg:#3a2d0c; --blue:#9cc0ff; --asphalt:#0c0d0f; --body-c:#9aa3ad; }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 var(--body)}
+a{color:var(--blue)}
+button,input,select,textarea{font:inherit;color:inherit}
+.hide{display:none!important}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+header.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0 4px}
+.brand{display:flex;align-items:center;gap:10px;font:800 26px/1 var(--disp);letter-spacing:.01em;color:var(--ink);text-decoration:none;text-transform:uppercase}
+h1{font:800 clamp(40px,7.4vw,76px)/.95 var(--disp);text-transform:uppercase;letter-spacing:-.005em;margin:26px 0 14px;max-width:14ch}
+h2{font:800 30px/1.05 var(--disp);text-transform:uppercase;margin:0 0 10px}
+h3{font:700 17px/1.25 var(--body);margin:0}
+.lede{font-size:19px;max-width:60ch;margin:0 0 18px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:9px 18px;border-radius:8px;border:2px solid var(--ink);background:var(--ink);color:var(--paper);font-weight:700;cursor:pointer;text-decoration:none;line-height:1.2}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn.yel{background:var(--yel);border-color:var(--yel);color:#16181b}
+.btn.small{min-height:38px;padding:6px 12px;font-size:15px}
+.btn:disabled{cursor:default;background:var(--line);border-color:var(--line);color:var(--ink)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+section{margin:0 0 30px}
+.panel{background:var(--card);border:1.5px solid var(--line);border-radius:var(--r);padding:18px}
+.err{color:var(--red);font-weight:600}
+input[type=text],input[type=email],input[type=number],input:not([type]),select{border:1.5px solid var(--rule);border-radius:7px;padding:8px 9px;background:var(--card);min-height:42px;max-width:100%}
+input.bad{border-color:var(--red);background:var(--redbg)}
+input.num{width:110px;font-family:var(--mono);text-align:right}
+label.opt{display:inline-flex;gap:6px;align-items:center;min-height:36px;margin-right:14px}
+.unit{font-family:var(--mono);font-size:15px}
+
+/* the estimate warning: big on purpose (user 12-04: make it clear this is only an estimate) */
+.est{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:start;background:var(--yelbg);border:2px solid var(--ink);border-left:14px solid var(--yel);border-radius:var(--r);padding:14px 16px;max-width:760px}
+.est b{font:800 22px/1.05 var(--disp);text-transform:uppercase;display:block;margin-bottom:4px}
+.est p{margin:0}
+.est .hazard{width:40px;height:40px;flex:none;display:block}
+
+.hero{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:26px;align-items:center}
+.hero svg.art{width:100%;height:auto;display:block}
+.hero .btns{margin:18px 0 0}
+
+/* the work area */
+.planbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;border-top:3px solid var(--ink);border-bottom:1.5px solid var(--line);padding:12px 0;margin:0 0 18px}
+.planbar .pn{font:800 26px/1.1 var(--disp);text-transform:uppercase;border:0;border-bottom:2px dashed var(--rule);background:transparent;min-height:40px;padding:2px 2px;width:min(420px,100%);border-radius:0}
+.seg{display:inline-flex;border:2px solid var(--ink);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:transparent;padding:6px 12px;min-height:36px;cursor:pointer;font-weight:700}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.step{display:flex;gap:12px;align-items:baseline;margin:0 0 10px}
+.step i{font:800 30px/1 var(--disp);font-style:normal;color:var(--paper);background:var(--ink);border-radius:6px;padding:2px 9px}
+.samplebar{background:var(--amberbg);color:var(--ink);border:1.5px solid var(--amber);border-radius:8px;padding:10px 14px;margin:0 0 14px;font-weight:600}
+
+.vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px 18px}
+.fld{display:flex;flex-direction:column;gap:4px}
+.fld>span{font-weight:700;font-size:15px}
+.fld .in{display:flex;gap:6px;align-items:center}
+.fld small{font-size:14px}
+.sticker{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;background:var(--paper);border:1.5px dashed var(--rule);border-radius:8px;padding:12px;margin:12px 0}
+fieldset{border:0;padding:0;margin:12px 0 0}
+legend{font-weight:700;padding:0;margin:0 0 4px}
+
+.work{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(300px,1fr);gap:20px;align-items:start}
+.drawing{background:var(--card);border:1.5px solid var(--line);border-radius:var(--r);padding:10px 10px 6px}
+.drawing svg{display:block;width:100%;height:auto;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.mk{cursor:grab}
+.mk.drag{cursor:grabbing}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;margin:6px 4px 2px}
+.sw{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:5px;border:1px solid var(--ink)}
+.sel{margin:12px 0 0;background:var(--card);border:2px solid var(--ink);border-radius:var(--r);padding:12px 14px}
+.sel h3{font:800 22px/1.1 var(--disp);text-transform:uppercase;margin:0 0 4px}
+.sel p{margin:4px 0}
+.nudge{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 0}
+
+/* the ticket */
+.ticket{position:sticky;top:10px;background:var(--card);border:2px solid var(--ink);border-radius:4px;padding:14px 16px 16px;font-family:var(--mono);box-shadow:6px 6px 0 var(--ink)}
+.ticket .hd{display:flex;justify-content:space-between;gap:8px;border-bottom:2px dashed var(--rule);padding-bottom:8px;margin-bottom:8px;font:800 20px/1.1 var(--disp);text-transform:uppercase}
+.axl{padding:8px 0;border-bottom:1.5px dashed var(--line)}
+.axl .nm{display:flex;justify-content:space-between;gap:8px;font-weight:700}
+.axl .big{font-size:26px;font-weight:800;letter-spacing:-.02em}
+.axl .of{font-size:14px}
+.bar{position:relative;height:16px;border:1.5px solid var(--ink);border-radius:3px;margin:6px 0 4px;background:var(--paper);overflow:hidden}
+.bar i{position:absolute;left:0;top:0;bottom:0;background:var(--green)}
+.bar u{position:absolute;top:-2px;bottom:-2px;left:90%;border-left:2px dashed var(--ink)}
+.bar.close i{background:var(--yel)} .bar.over i{background:var(--red)}
+.tag{display:inline-block;font-family:var(--body);font-weight:800;font-size:13px;letter-spacing:.04em;text-transform:uppercase;padding:1px 7px;border-radius:4px;border:1.5px solid currentColor}
+.tag.ok{color:var(--green)} .tag.close{color:var(--amber);background:var(--amberbg)} .tag.over{color:var(--red);background:var(--redbg)} .tag.none{color:var(--ink)}
+.tnote{font-family:var(--body);font-size:15px;margin:10px 0 0}
+.tnote p{margin:6px 0}
+.alert{font-family:var(--body);border-radius:8px;padding:10px 12px;margin:10px 0 0;font-weight:600;border:2px solid}
+.alert.close{background:var(--amberbg);border-color:var(--amber)}
+.alert.over{background:var(--redbg);border-color:var(--red)}
+.alert.guess{background:var(--paper);border-color:var(--rule);font-weight:500}
+.fine{font-family:var(--body);font-size:14px;margin:10px 0 0;border-top:1.5px dashed var(--line);padding-top:8px}
+
+/* items */
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px}
+.chip{border:1.5px solid var(--ink);background:var(--card);border-radius:999px;padding:4px 11px;min-height:36px;cursor:pointer;font-size:15px}
+.items{display:grid;gap:8px}
+.it{display:grid;grid-template-columns:34px minmax(0,1fr);gap:4px 10px;background:var(--card);border:1.5px solid var(--line);border-radius:var(--r);padding:10px 12px}
+.it.cur{border-color:var(--ink);box-shadow:inset 5px 0 0 var(--yel)}
+.it.off{opacity:.72}
+.it .no{grid-row:span 2;font:800 22px/1 var(--disp);width:30px;height:30px;border-radius:50%;background:var(--asphalt);color:#fff;display:flex;align-items:center;justify-content:center;margin-top:6px;cursor:pointer}
+.it .r1,.it .r2{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.it .nmi{flex:1 1 180px;font-weight:700}
+.it .eff{font-family:var(--mono);font-size:14px}
+.it .lbl{font-size:14px}
+.it .tw{font-family:var(--mono);font-size:14px}
+.more{margin:12px 0 0}
+.more summary{cursor:pointer;font-weight:700;min-height:36px}
+
+.scaleck{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;margin:10px 0}
+table.cmp{border-collapse:collapse;font-family:var(--mono);font-size:15px;margin:8px 0;width:100%}
+table.cmp th,table.cmp td{border-bottom:1.5px dashed var(--line);padding:6px 8px;text-align:right}
+table.cmp th:first-child,table.cmp td:first-child{text-align:left;font-family:var(--body)}
+.tblwrap{overflow-x:auto}
+
+/* mini bar at the bottom of the screen while working on a phone */
+.mini{position:sticky;bottom:0;z-index:5;display:none;gap:6px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:var(--asphalt);color:#fff;border-radius:10px 10px 0 0;font:700 15px/1.2 var(--mono);justify-content:space-around;margin-top:16px}
+.mini span{padding:3px 8px;border-radius:5px}
+.mini .close{background:var(--yel);color:#16181b} .mini .over{background:#e2453a;color:#fff}
+
+/* Pro */
+#proSec{background:var(--asphalt);color:#f3efe6;border-radius:var(--r);padding:22px}
+#proSec h2{color:#f3efe6}
+#proSec a{color:#ffd65a}
+#proSec ul{margin:8px 0 14px;padding-left:20px}
+#proSec .btn{background:var(--yel);color:#16181b;border-color:var(--yel)}
+#proSec .btn.ghost{background:transparent;color:#f3efe6;border-color:#f3efe6}
+#proSec input{background:#f3efe6;color:#16181b}
+#proSec .err{color:#ffb4a3}
+.note{background:#ffe9a3;color:#16181b;border-radius:8px;padding:8px 12px;font-weight:600}
+footer{border-top:1.5px solid var(--line);padding:18px 0 40px;font-size:15px}
+dialog{border:2px solid var(--ink);border-radius:var(--r);background:var(--card);color:var(--ink);padding:0;width:min(760px,calc(100vw - 24px));max-height:calc(100dvh - 24px)}
+dialog::backdrop{background:rgba(20,16,10,.55)}
+.dlg{padding:18px}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 16px;border-radius:10px;font-weight:600;max-width:calc(100vw - 32px);z-index:50;display:none}
+#toast.show{display:block}
+#sheet{display:none}
+
+@media (max-width:900px){
+  .hero{grid-template-columns:1fr}
+  .hero svg.art{max-width:380px}
+  .planbar .pn{font-size:21px}
+  .est b{font-size:20px}
+  .work{grid-template-columns:minmax(0,1fr)}
+  .ticket{position:static;box-shadow:4px 4px 0 var(--ink)}
+  .mini{display:flex}
+  .sticker{grid-template-columns:1fr}
+}
+@media print{
+  body{background:#fff;color:#000}
+  body>*:not(#sheet){display:none!important}
+  #sheet{display:block;font:12pt/1.4 var(--body);color:#000}
+  #sheet h1{font:800 26pt/1 var(--disp);margin:0 0 6pt;max-width:none}
+  #sheet table{border-collapse:collapse;width:100%;margin:8pt 0}
+  #sheet th,#sheet td{border:1px solid #999;padding:3pt 5pt;text-align:right}
+  #sheet th:first-child,#sheet td:first-child{text-align:left}
+  #sheet .box{border:2px solid #000;padding:8pt;margin:8pt 0}
+  #sheet .blank{display:inline-block;min-width:120pt;border-bottom:1px solid #000}
+}
+</style>
+</head>
+<body>
+<div id="page">
+<div class="wrap">
+<header class="top">
+  <a class="brand" href="./"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect x="1" y="9" width="32" height="14" rx="3" fill="#f2b705" stroke="#16181b" stroke-width="2"/><rect x="5" y="20" width="7" height="9" rx="2" fill="#16181b"/><rect x="22" y="20" width="7" height="9" rx="2" fill="#16181b"/><path d="M8.5 4v6M25.5 4v6" stroke="#16181b" stroke-width="2.5"/><path d="M5 4h7M22 4h7" stroke="#16181b" stroke-width="2.5"/></svg>Axle Plan</a>
+  <a href="#proSec" style="font-weight:700">Pro</a>
+</header>
+
+<section class="hero" id="hero">
+  <div>
+    <h1>Know what each axle carries before you build.</h1>
+    <p class="lede">Put each part of your van, truck camper or overland build where it will sit: batteries, water, bed, roof rack, bikes on the back. See the load on the front and rear axle against the ratings on your door sticker, and what moving something a foot changes.</p>
+    <div class="est" id="estHero" role="note">
+      <svg class="hazard" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3 38 36H2Z" fill="#f2b705" stroke="#16181b" stroke-width="3" stroke-linejoin="round"/><path d="M20 14v11" stroke="#16181b" stroke-width="4" stroke-linecap="round"/><circle cx="20" cy="30.5" r="2.4" fill="#16181b"/></svg>
+      <div><b>An estimate, not a weighing</b><p>It's arithmetic on the numbers you type. The ratings on your door sticker and a scale ticket are what count. It can't tell you a build is safe or legal. When a number comes close to a rating, weigh the vehicle loaded, front and rear axle separately.</p></div>
+    </div>
+    <div class="row btns"><button type="button" class="btn yel" id="goMine">Start with my vehicle</button><button type="button" class="btn ghost" id="goSample">Try the sample van</button></div>
+  </div>
+  <svg class="art" viewBox="0 0 400 230" role="img" aria-label="A van standing with its front wheels on one scale platform and its rear wheels on another, each showing its own weight">
+    <rect x="0" y="186" width="400" height="44" fill="#2a2d31"/>
+    <rect x="34" y="176" width="130" height="14" fill="#9aa3ad" stroke="#16181b" stroke-width="2"/><rect x="214" y="176" width="150" height="14" fill="#9aa3ad" stroke="#16181b" stroke-width="2"/>
+    <path d="M40 150V96q0-14 12-22l38-26q8-6 18-6h218q14 0 14 14v94Z" fill="#fffdf8" stroke="#16181b" stroke-width="3"/>
+    <path d="M56 98 92 70h40v28Z" fill="#cfe0f0" stroke="#16181b" stroke-width="2.5"/>
+    <rect x="150" y="70" width="40" height="22" rx="3" fill="#cfe0f0" stroke="#16181b" stroke-width="2.5"/>
+    <rect x="232" y="104" width="34" height="24" fill="#f2b705" stroke="#16181b" stroke-width="2"/><text x="249" y="121" font-family="monospace" font-size="11" font-weight="700" text-anchor="middle" fill="#16181b">BATT</text>
+    <rect x="272" y="96" width="44" height="32" fill="#9cc0ff" stroke="#16181b" stroke-width="2"/><text x="294" y="116" font-family="monospace" font-size="11" font-weight="700" text-anchor="middle" fill="#16181b">H2O</text>
+    <path d="M110 34h200" stroke="#16181b" stroke-width="5"/><path d="M130 34v8M290 34v8" stroke="#16181b" stroke-width="3"/>
+    <circle cx="96" cy="156" r="22" fill="#16181b"/><circle cx="96" cy="156" r="8" fill="#9aa3ad"/>
+    <circle cx="292" cy="156" r="22" fill="#16181b"/><circle cx="292" cy="156" r="8" fill="#9aa3ad"/>
+    <rect x="48" y="196" width="104" height="26" rx="3" fill="#16181b"/><text x="100" y="214" font-family="monospace" font-size="14" font-weight="700" text-anchor="middle" fill="#7fd39a">F 3,840 lb</text>
+    <rect x="236" y="196" width="112" height="26" rx="3" fill="#16181b"/><text x="292" y="214" font-family="monospace" font-size="14" font-weight="700" text-anchor="middle" fill="#f5c33b">R 5,190 lb</text>
+  </svg>
+</section>
+
+<section id="app" class="hide">
+  <div class="planbar">
+    <input class="pn" id="planName" maxlength="80" aria-label="Name of this plan">
+    <div class="row">
+      <select id="planPick" aria-label="Switch plan" class="hide"></select>
+      <button type="button" class="btn small ghost" id="planCopy">Copy to try another layout</button>
+      <button type="button" class="btn small ghost" id="planNew">New plan</button>
+      <div class="seg" role="group" aria-label="Units"><button type="button" id="uUS" aria-pressed="true">lb · in</button><button type="button" id="uMet" aria-pressed="false">kg · mm</button></div>
+    </div>
+  </div>
+  <div class="samplebar hide" id="sampleBar">This is the sample van with made-up numbers, to show how it works. Drag things around. <button type="button" class="btn small" id="sampleToMine" style="margin-left:6px">Start my own plan</button></div>
+
+  <div class="step"><i>1</i><h2>Your vehicle</h2></div>
+  <div class="panel" id="vehPanel">
+    <div class="vgrid">
+      <label class="fld"><span>Vehicle</span><select id="vPreset"></select></label>
+      <label class="fld"><span>Wheelbase</span><span class="in"><input class="num" data-k="wb" data-t="d" inputmode="decimal"><span class="unit" data-u="d"></span></span><small>Centre of the front wheel to centre of the rear wheel.</small></label>
+    </div>
+    <div class="sticker">
+      <label class="fld"><span>GVWR (whole vehicle)</span><span class="in"><input class="num" data-k="gvwr" data-t="w" inputmode="decimal"><span class="unit" data-u="w"></span></span></label>
+      <label class="fld"><span>Front GAWR (front axle)</span><span class="in"><input class="num" data-k="gawrF" data-t="w" inputmode="decimal"><span class="unit" data-u="w"></span></span></label>
+      <label class="fld"><span>Rear GAWR (rear axle)</span><span class="in"><input class="num" data-k="gawrR" data-t="w" inputmode="decimal"><span class="unit" data-u="w"></span></span></label>
+      <small style="grid-column:1/-1">Copy these from the sticker in the driver's door frame (US: "Tire and Loading" / certification label; Australia and UK: the compliance or VIN plate). They differ by model year and trim, so this page never fills them in for you.</small>
+    </div>
+    <fieldset>
+      <legend>Empty vehicle, as it stands today</legend>
+      <label class="opt"><input type="radio" name="base" value="scale"> I have a scale ticket (front and rear axle)</label>
+      <label class="opt"><input type="radio" name="base" value="guess"> I only know the curb weight</label>
+    </fieldset>
+    <div class="vgrid" id="baseScale">
+      <label class="fld"><span>Front axle, empty</span><span class="in"><input class="num" data-k="emptyF" data-t="w" inputmode="decimal"><span class="unit" data-u="w"></span></span></label>
+      <label class="fld"><span>Rear axle, empty</span><span class="in"><input class="num" data-k="emptyR" data-t="w" inputmode="decimal"><span class="unit" data-u="w"></span></span></label>
+      <small style="grid-column:1/-1">At a truck-stop scale with separate platforms, stop with the front wheels on the first platform and the rear wheels on the second. The ticket lists each axle.</small>
+    </div>
+    <div class="vgrid hide" id="baseGuess">
+      <label class="fld"><span>Curb weight</span><span class="in"><input class="num" data-k="curb" data-t="w" inputmode="decimal"><span class="unit" data-u="w"></span></span></label>
+      <label class="fld"><span>Share on the front axle, empty</span><span class="in"><input class="num" data-k="frontPct" data-t="p" inputmode="decimal" style="width:80px"><span class="unit">%</span></span><small>A placeholder. Empty vans usually sit heavier at the front, but yours could differ by hundreds of pounds per axle. A scale ticket replaces this guess.</small></label>
+    </div>
+    <details class="more">
+      <summary>More: measuring from the rear axle, side-to-side balance, the outline</summary>
+      <div class="vgrid" style="margin-top:8px">
+        <label class="fld"><span>Measure positions from</span><select id="vRef"><option value="front">The front axle</option><option value="rear">The rear axle (middle of the rear wheel arch)</option></select><small>Inside a van the rear wheel arches are easy to measure from.</small></label>
+        <label class="fld"><span>Track width (optional)</span><span class="in"><input class="num" data-k="track" data-t="d" inputmode="decimal"><span class="unit" data-u="d"></span></span><small>Centre of the left tyre to centre of the right. Shows how much more one side carries.</small></label>
+        <label class="fld"><span>Front bumper to front axle</span><span class="in"><input class="num" data-k="foh" data-t="d" inputmode="decimal"><span class="unit" data-u="d"></span></span><small>Only for the drawing.</small></label>
+        <label class="fld"><span>Rear axle to back of the body</span><span class="in"><input class="num" data-k="roh" data-t="d" inputmode="decimal"><span class="unit" data-u="d"></span></span><small>Only for the drawing.</small></label>
+        <label class="fld"><span>Body width</span><span class="in"><input class="num" data-k="width" data-t="d" inputmode="decimal"><span class="unit" data-u="d"></span></span><small>Only for the drawing.</small></label>
+      </div>
+    </details>
+  </div>
+
+  <div class="step" style="margin-top:26px"><i>2</i><h2>Where everything sits</h2></div>
+  <div class="work">
+    <div>
+      <div class="drawing">
+        <svg id="draw" viewBox="0 0 300 150" aria-label="Top view of the vehicle. Front is on the left. Drag a numbered item to move it."></svg>
+        <div class="legend" id="legend"></div>
+      </div>
+      <div class="sel hide" id="selBox" aria-live="polite"></div>
+      <h3 style="margin:18px 0 0">Add what you'll carry</h3>
+      <div class="chips" id="chips"></div>
+      <div class="items" id="items"></div>
+      <div class="row" style="margin-top:10px"><button type="button" class="btn small" id="addItem">Add an item</button><span id="itemCount"></span></div>
+    </div>
+    <div>
+      <div class="ticket" id="ticket" aria-live="polite"></div>
+    </div>
+  </div>
+
+  <div class="step" style="margin-top:28px"><i>3</i><h2>Weighed it loaded?</h2></div>
+  <div class="panel">
+    <p style="margin:0">Load it the way this plan says (tanks, people, gear), weigh the front and rear axle, and type the ticket. You'll see how far the plan was off, and roughly where the difference sits.</p>
+    <div class="scaleck">
+      <label class="fld"><span>Front axle on the scale</span><span class="in"><input class="num" id="scF" inputmode="decimal"><span class="unit" data-u="w"></span></span></label>
+      <label class="fld"><span>Rear axle on the scale</span><span class="in"><input class="num" id="scR" inputmode="decimal"><span class="unit" data-u="w"></span></span></label>
+    </div>
+    <div id="scOut"></div>
+    <div class="row" style="margin-top:14px"><button type="button" class="btn" id="btnPrint">Print a sheet for the scale</button><button type="button" class="btn ghost" id="btnCsv">Export the list (CSV)</button><button type="button" class="btn ghost" id="btnCmp">Compare plans</button></div>
+  </div>
+  <div class="mini" id="mini" aria-hidden="true"></div>
+</section>
+
+<section id="proSec">
+  <h2>Axle Plan Pro · <span class="pp">$15</span> once</h2>
+  <p style="margin:0">Free does one plan with up to <b id="freeN">15</b> items, with everything above. Pro is for working out the layout:</p>
+  <ul>
+    <li>As many plans as you like: copy a plan and try the batteries behind the driver's seat instead of under the bed, or the same build in a second vehicle.</li>
+    <li>Compare plans side by side: front, rear and total against each rating.</li>
+    <li>No limit on items, and export the weight list as a spreadsheet (CSV).</li>
+  </ul>
+  <div id="proState"></div>
+  <div id="proBuy">
+    <div class="row"><a class="btn" id="btnBuy" href="https://whop.com/checkout/ch_938Tub1A6LPAJIg/" rel="noopener">Get Pro for <span class="pp">$15</span></a><span>Pay once. No subscription. Refund within 30 days if it isn't for you.</span></div>
+    <p style="margin:8px 0 12px;font-size:15px">Secure checkout by Whop, a payment company. Card, Apple Pay or PayPal.</p>
+    <label for="proKey"><b>Got a code from a blog, club or forum? Type it here. Already bought? Enter the email you paid with.</b></label>
+    <div class="row" style="margin-top:6px"><input type="email" id="proKey" placeholder="you@example.com or code" style="flex:1 1 220px"><button type="button" class="btn ghost" id="btnUnlock">Unlock Pro</button></div>
+    <div id="proMsg" style="margin-top:6px" role="status"></div>
+  </div>
+</section>
+
+<section>
+  <p style="margin:0 0 8px"><b>Know someone planning a build on a spreadsheet?</b> Send them the page. It works the same for them, and their plan stays on their own device.</p>
+  <button type="button" class="btn small ghost" id="btnShare">Copy a link to send them</button>
+</section>
+
+<footer>
+  <div class="row" style="justify-content:space-between">
+    <div class="row"><button type="button" class="btn small ghost" id="btnBackup">Save a backup file</button><label class="btn small ghost" for="fileIn" style="cursor:pointer">Load a backup</label><input type="file" id="fileIn" accept=".json,application/json" class="hide"></div>
+    <span>Plans are kept in this browser. Nothing is uploaded.</span>
+  </div>
+  <p style="margin:14px 0 0">How it works: each item's weight is shared between the axles by where it sits along the wheelbase (weight × distance from the front axle ÷ wheelbase goes on the rear axle, the rest on the front). Weight ahead of the front axle takes load off the rear; weight behind the rear axle, like a hitch rack, takes load off the front. It doesn't check tyres, hitch ratings, towing, braking, handling or the law where you drive. Axle Plan is a small tool from <a href="https://samsbench.com/">samsbench.com</a>.</p>
+  <p class="sb-contact" style="margin:10px 0 0;font-size:14px">Questions or refunds: <a href="mailto:sam@samsbench.com">sam@samsbench.com</a> · <a href="https://samsbench.com/privacy/">Privacy</a> · <a href="https://samsbench.com/terms/">Terms</a> · <a href="https://samsbench.com/refund/">Refunds (30 days)</a></p>
+  <p id="noSave" class="err hide">This browser isn't saving. Private browsing does this, or the browser's storage is full. Save a backup file, and open the page in a normal window.</p>
+  <p id="iosNote" class="hide" style="margin:10px 0 0">On iPhone and iPad, Safari clears a site's saved data after 7 days without a visit. Save a backup file now and then, or add this page to your Home Screen.</p>
+</footer>
+</div>
+</div>
+
+<dialog id="cmpDlg" aria-labelledby="cmpTitle">
+<div class="dlg">
+  <div class="row" style="justify-content:space-between"><h2 id="cmpTitle" style="margin:0">Your plans side by side</h2><button type="button" class="btn small ghost" id="cmpClose">Close</button></div>
+  <div class="tblwrap" id="cmpBody"></div>
+  <p style="margin:8px 0 0;font-size:15px">Each is an estimate from its own numbers. Weigh the one you build.</p>
+</div>
+</dialog>
+<div id="toast" role="status"></div>
+<div id="sheet"></div>
+
+<script>
+/*CORE-START*/
+var AX = (function(){
+'use strict';
+var LB_PER_KG = 2.20462262, MM_PER_IN = 25.4, L_PER_GAL = 3.78541178;
+var NEAR = 0.9;            // at or above 90% of a rating: "close, weigh it"
+var MAX_ITEMS = 400, MAX_W = 40000, MAX_X = 1200;
+
+/* fluids: pounds per US gallon (kg per litre = lb/gal / 8.3454) */
+var FLUIDS = {water: {name: 'Water', lbgal: 8.34}, diesel: {name: 'Diesel', lbgal: 7.1}, gasoline: {name: 'Gasoline / petrol', lbgal: 6.1}};
+
+/* Wheelbase is the only number taken from a preset; it is well published for these vans. The outline (overhangs, width) is
+   only for the drawing. Ratings and empty weights always come from the user's own sticker / scale ticket. */
+var PRESETS = [
+  {id: 'sprinter144', name: 'Mercedes Sprinter, 144" wheelbase', wb: 144, foh: 38, roh: 51, width: 80},
+  {id: 'sprinter170', name: 'Mercedes Sprinter, 170" wheelbase', wb: 170, foh: 38, roh: 66, width: 80},
+  {id: 'promaster118', name: 'Ram ProMaster, 118" wheelbase', wb: 118, foh: 40, roh: 36, width: 82},
+  {id: 'promaster136', name: 'Ram ProMaster, 136" wheelbase', wb: 136, foh: 40, roh: 37, width: 82},
+  {id: 'promaster159', name: 'Ram ProMaster, 159" wheelbase', wb: 159, foh: 40, roh: 38, width: 82},
+  {id: 'transit130', name: 'Ford Transit, 130" wheelbase', wb: 130, foh: 37, roh: 53, width: 81},
+  {id: 'transit148', name: 'Ford Transit, 148" wheelbase', wb: 148, foh: 37, roh: 51, width: 81},
+  {id: 'other', name: 'Other van, pickup or 4WD (type the wheelbase)', wb: 0, foh: 0, roh: 0, width: 76}
+];
+function preset(id){ for(var i = 0; i < PRESETS.length; i++) if(PRESETS[i].id === id) return PRESETS[i]; return PRESETS[PRESETS.length - 1]; }
+
+/* "1,200" / "1 200" / "3.5" / "3,5" (comma decimal when it can't be thousands) -> number, or NaN */
+function num(v){
+  if(typeof v === 'number') return isFinite(v) ? v : NaN;
+  var s = String(v == null ? '' : v).trim().replace(/\s+/g, '');
+  if(!s) return NaN;
+  if(/^-?\d{1,3}(,\d{3})+(\.\d+)?$/.test(s)) s = s.replace(/,/g, '');
+  else if(/^-?\d+,\d{1,2}$/.test(s)) s = s.replace(',', '.');
+  if(!/^-?(\d+\.?\d*|\.\d+)$/.test(s)) return NaN;
+  return +s;
+}
+function clamp(x, lo, hi){ return Math.max(lo, Math.min(hi, x)); }
+function fin(x, d){ x = +x; return isFinite(x) ? x : d; }
+
+/* unit helpers: metric = kg, mm, L */
+function wIn(v, metric){ return metric ? v * LB_PER_KG : v; }             // typed weight -> lb
+function wOut(lb, metric){ return metric ? lb / LB_PER_KG : lb; }         // lb -> shown weight
+function dIn(v, metric){ return metric ? v / MM_PER_IN : v; }             // typed distance -> in
+function dOut(inch, metric){ return metric ? inch * MM_PER_IN : inch; }
+function vIn(v, metric){ return metric ? v / L_PER_GAL : v; }             // typed volume -> gal
+function vOut(gal, metric){ return metric ? gal * L_PER_GAL : gal; }
+
+function itemWeight(it){
+  if(!it) return 0;
+  if(it.kind === 'tank'){ var f = FLUIDS[it.fluid] || FLUIDS.water; return Math.max(0, fin(it.cap, 0)) * f.lbgal * clamp(fin(it.fill, 1), 0, 1) + Math.max(0, fin(it.tare, 0)); }
+  return Math.max(0, fin(it.w, 0));
+}
+/* a weight w at x inches behind the front axle (negative = ahead of it, more than wb = behind the rear axle).
+   Moments about each axle: rear share = w·x/wb, front share = w − rear share. Weight ahead of the front axle lifts the rear;
+   weight behind the rear axle lifts the front (its front share is negative). */
+function split(w, x, wb){ if(!(wb > 0)) return {f: NaN, r: NaN}; var r = w * x / wb; return {f: w - r, r: r}; }
+
+function status(load, rating){
+  if(!(rating > 0) || !isFinite(load)) return 'none';
+  var u = load / rating;
+  return u > 1 + 1e-9 ? 'over' : u >= NEAR - 0.005 ? 'close' : 'ok';   // 89.5% shows as 90%, so it is called close too
+}
+function vehOk(v){ return !!(v && v.wb > 0); }
+function baseOf(v){   // empty-vehicle axle weights, from a scale ticket or guessed from curb weight × front share
+  if(!v) return {f: NaN, r: NaN, known: false};
+  if(v.base === 'scale') return {f: fin(v.emptyF, NaN), r: fin(v.emptyR, NaN), known: v.emptyF > 0 && v.emptyR > 0, guess: false};
+  var c = fin(v.curb, NaN), p = clamp(fin(v.frontPct, 60), 0, 100) / 100;
+  return {f: c * p, r: c * (1 - p), known: c > 0, guess: true};
+}
+/* everything the result panel shows. skip = index of an item to leave out (for the "where can it go" band). */
+function totals(v, items, skip){
+  var wb = fin(v && v.wb, 0), b = baseOf(v), addF = 0, addR = 0, addT = 0, mY = 0, ahead = 0, behind = 0, n = 0;
+  (items || []).forEach(function(it, i){
+    if(i === skip || !it || it.off) return;
+    var w = itemWeight(it); if(!(w > 0)) return;
+    var s = split(w, fin(it.x, 0), wb);
+    addF += s.f; addR += s.r; addT += w; mY += w * fin(it.y, 0); n++;
+    if(s.r < 0) ahead += -s.r;           // lifted off the rear by weight ahead of the front axle
+    if(s.f < 0) behind += -s.f;          // lifted off the front by weight behind the rear axle
+  });
+  var f = b.f + addF, r = b.r + addR, t = f + r, tr = fin(v && v.track, 0);
+  return {
+    ok: wb > 0, baseKnown: b.known, guess: !!b.guess, baseF: b.f, baseR: b.r,
+    addF: addF, addR: addR, addT: addT, n: n, f: f, r: r, t: t,
+    frontShare: t > 0 ? f / t : NaN, liftFront: behind, liftRear: ahead,
+    sideY: addT > 0 ? mY / addT : 0,                          // where the added weight sits, + = left of centre
+    sideDiff: tr > 0 ? 2 * mY / tr : NaN,                     // left wheels minus right wheels, from the added weight only
+    sF: status(f, v && v.gawrF), sR: status(r, v && v.gawrR), sT: status(t, v && v.gvwr)
+  };
+}
+function worst(T){ var o = {none: 0, ok: 1, close: 2, over: 3}, w = 'none'; [T.sF, T.sR, T.sT].forEach(function(s){ if(o[s] > o[w]) w = s; }); return w; }
+
+/* where item i could sit (along the vehicle) with both axles at or under their ratings, everything else unchanged.
+   Rear: Ro + w·x/wb <= gawrR  ->  x <= (gawrR − Ro)·wb/w.  Front: Fo + w − w·x/wb <= gawrF  ->  x >= wb − (gawrF − Fo)·wb/w.
+   `cap` scales the ratings (0.9 = the "close" line). Returns {lo, hi} in inches behind the front axle (either may be ±Infinity),
+   empty:true when no spot works, and gvw:true when the total is over GVWR wherever it goes. */
+function band(v, items, i, cap){
+  cap = cap || 1;
+  var it = items && items[i], wb = fin(v && v.wb, 0), w = itemWeight(it);
+  if(!it || !(wb > 0) || !(w > 0)) return null;
+  var o = totals(v, items, i);
+  if(!o.baseKnown) return null;
+  var lo = -Infinity, hi = Infinity;
+  if(v.gawrR > 0) hi = (v.gawrR * cap - o.r) * wb / w;
+  if(v.gawrF > 0) lo = wb - (v.gawrF * cap - o.f) * wb / w;
+  return {lo: lo, hi: hi, empty: lo > hi, gvw: v.gvwr > 0 && o.t + w > v.gvwr * cap + 1e-9, w: w};
+}
+/* moving item weight w by d inches rearward moves w·d/wb from the front axle to the rear */
+function moveEffect(w, d, wb){ return wb > 0 ? w * d / wb : NaN; }
+/* scale says (F, R); the plan says (f, r). The difference behaves like one weight dW at dX behind the front axle. */
+function residual(plan, scale, wb){
+  var dF = scale.f - plan.f, dR = scale.r - plan.r, dW = dF + dR;
+  return {dF: dF, dR: dR, dW: dW, x: Math.abs(dW) > 1e-6 && wb > 0 ? dR * wb / dW : NaN};
+}
+
+/* ---------- cleaning what comes back from storage or a backup file ---------- */
+function str(s, n){ return String(s == null ? '' : s).replace(/[\x00-\x1f\x7f]+/g, ' ').trim().slice(0, n); }
+function pos(x, max){ x = +x; return isFinite(x) && x > 0 ? Math.min(x, max) : 0; }
+function cleanItem(it){
+  if(!it || typeof it !== 'object') return null;
+  var o = {id: /^[a-z0-9]{3,40}$/.test(it.id) ? it.id : 'i' + Math.random().toString(36).slice(2, 10),
+           name: str(it.name, 60), kind: it.kind === 'tank' ? 'tank' : 'item',
+           x: clamp(fin(it.x, 0), -MAX_X, MAX_X), y: clamp(fin(it.y, 0), -200, 200), off: !!it.off};
+  if(o.kind === 'tank'){ o.cap = pos(it.cap, 2000); o.fluid = FLUIDS[it.fluid] ? it.fluid : 'water'; o.fill = clamp(fin(it.fill, 1), 0, 1); o.tare = pos(it.tare, 2000); }
+  else o.w = pos(it.w, MAX_W);
+  return o;
+}
+function cleanVeh(v){
+  v = v && typeof v === 'object' ? v : {};
+  var p = preset(v.preset);
+  return {preset: p.id, wb: pos(v.wb, 600) || p.wb, foh: pos(v.foh, 300) || p.foh || 0, roh: pos(v.roh, 400) || p.roh || 0, width: pos(v.width, 200) || p.width || 76,
+          track: pos(v.track, 200), gvwr: pos(v.gvwr, 80000), gawrF: pos(v.gawrF, 40000), gawrR: pos(v.gawrR, 60000),
+          base: v.base === 'scale' ? 'scale' : 'guess', emptyF: pos(v.emptyF, 40000), emptyR: pos(v.emptyR, 40000),
+          curb: pos(v.curb, 80000), frontPct: clamp(fin(v.frontPct, 60), 1, 99), ref: v.ref === 'rear' ? 'rear' : 'front'};
+}
+function cleanPlan(p){
+  if(!p || typeof p !== 'object') return null;
+  var items = Array.isArray(p.items) ? p.items.slice(0, MAX_ITEMS).map(cleanItem).filter(Boolean) : [];
+  var seen = {}; items.forEach(function(it){ if(seen[it.id]) it.id = 'i' + Math.random().toString(36).slice(2, 10); seen[it.id] = 1; });
+  var sc = p.scale && typeof p.scale === 'object' ? {f: pos(p.scale.f, 40000), r: pos(p.scale.r, 60000), date: str(p.scale.date, 20)} : null;
+  return {id: /^[a-z0-9]{3,40}$/.test(p.id) ? p.id : 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+          name: str(p.name, 80) || 'My build', sample: !!p.sample, veh: cleanVeh(p.veh), items: items,
+          scale: sc && sc.f > 0 && sc.r > 0 ? sc : null,
+          created: fin(p.created, Date.now()), touched: fin(p.touched, Date.now()), mine: fin(p.mine, 0)};
+}
+/* a plan counts as the person's own once they've typed vehicle ratings or an item of their own (the sample never does) */
+function isOwn(p){ return !!(p && !p.sample && (p.veh.gvwr > 0 || p.veh.gawrF > 0 || p.veh.gawrR > 0 || p.items.some(function(it){ return itemWeight(it) > 0; }))); }
+
+/* a rounded number with thousands commas, en-US */
+/* whole percent of a rating as shown: never says 100% when over, never 90% when under the close line */
+function pct(load, rating){ var u = load / rating * 100, r = Math.round(u); if(u > 100 && r <= 100) r = 101; return r; }
+function fmt(x, dp){ if(!isFinite(x)) return '–'; return (+x).toLocaleString('en-US', {minimumFractionDigits: dp || 0, maximumFractionDigits: dp || 0}); }
+
+return {LB_PER_KG: LB_PER_KG, MM_PER_IN: MM_PER_IN, L_PER_GAL: L_PER_GAL, NEAR: NEAR, MAX_ITEMS: MAX_ITEMS, FLUIDS: FLUIDS, PRESETS: PRESETS,
+        preset: preset, num: num, clamp: clamp, wIn: wIn, wOut: wOut, dIn: dIn, dOut: dOut, vIn: vIn, vOut: vOut,
+        itemWeight: itemWeight, split: split, status: status, vehOk: vehOk, baseOf: baseOf, totals: totals, worst: worst, band: band,
+        moveEffect: moveEffect, residual: residual, pct: pct, cleanItem: cleanItem, cleanVeh: cleanVeh, cleanPlan: cleanPlan, isOwn: isOwn, fmt: fmt};
+})();
+if(typeof module !== 'undefined') module.exports = AX;
+/*CORE-END*/
+</script>
+<script>
+(function(){
+'use strict';
+var $ = function(id){ return document.getElementById(id); };
+var SITE = 'https://samsbench.com/axle-plan/';
+var APP_KEY = 'axle-plan';
+var VERIFY_URL = 'https://app-bizz-api.whop.site/api/verify';
+var CHECKOUT_HOME = 'https://whop.com/checkout/ch_938Tub1A6LPAJIg/';
+var PRICE = '$15';
+var FREE_PLANS = 1, FREE_ITEMS = 15;
+var KEY = 'ap.v1', PROKEY = 'ap.pro';
+/* gift codes are checked by app-bizz-api (11-25 attack fix #6): build.py writes their fingerprints to gift_hashes.json, never into this page */
+var GIFT_OK = {};
+function giftAsk(h){ return fetch(VERIFY_URL, {method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify({app:APP_KEY, gift:h})}).then(function(r){ if(!r.ok) throw new Error('http ' + r.status); return r.json(); }).then(function(j){ if(!j || !j.ok) throw new Error('bad reply'); GIFT_OK[h] = !!j.valid; return GIFT_OK[h]; }); }
+
+/* ---------- measurement (GoatCounter). ?via= follows the visitor down the funnel (treadle-mark pattern) ----------
+   Letters: each recipient has their own code ap + 3 characters (apk7q) and passes on apk7q-s (the share button).
+   The landing event keeps the personal code (via-apk7q / via-apk7q-s); funnel events carry the group (.apmail / .apshare) so a test is one row.
+   A browser that came in on apk7q and then opens apk7q-s is the recipient checking their own link: not a pass-on.
+   The source is kept 60 days in this browser: a build is planned over weeks. */
+var GC_CODE = 'axleplan';
+var VIA_EV = '', OWN_RE = /^(ap[a-z0-9]{3}|apb\d{4})(-s)?$/;
+function viaGroup(v){ var m = OWN_RE.exec(v); return m ? (/^apb\d{4}$/.test(m[1]) ? 'apb' : 'ap') + (m[2] ? 'share' : 'mail') : v; }   // letter codes never start apb+digit (make_letters.py)
+function ownCodes(){ try{ var a = JSON.parse(localStorage.getItem('ap.vias') || '[]'); return Array.isArray(a) ? a.filter(function(x){ var m = OWN_RE.exec(x); return m && !m[2]; }) : []; }catch(e){ return []; } }
+var SRC = (function(){ try{
+  var q = new URLSearchParams(location.search), v = (q.get('via') || '').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 20) || (q.get('a') ? 'aff' : '');
+  VIA_EV = v;
+  var m = OWN_RE.exec(v), seen = ownCodes();
+  try{ if(m && !m[2] && seen.indexOf(v) < 0){ seen.push(v); localStorage.setItem('ap.vias', JSON.stringify(seen.slice(-20))); } }catch(e){}
+  if(m && m[2] && seen.indexOf(m[1]) >= 0){ VIA_EV = ''; v = m[1]; }   // own share link: still their own visit
+  if(v){ try{ localStorage.setItem('ap.src', JSON.stringify({v:v, t:Date.now()})); }catch(e){} try{ sessionStorage.setItem('ap.src', v); }catch(e){} return viaGroup(v); }
+  var s = ''; try{ s = sessionStorage.getItem('ap.src') || ''; }catch(e){}
+  if(!s){ try{ var o = JSON.parse(localStorage.getItem('ap.src') || 'null'); if(o && typeof o.v === 'string' && Date.now() - o.t < 60 * 864e5) s = o.v; }catch(e){} }
+  return viaGroup(s);
+}catch(e){ return ''; } })();
+var SELFTEST = SRC.indexOf('selftest') === 0;
+try{ if(new URLSearchParams(location.search).has('skipgc') || localStorage.getItem('skipgc')) GC_CODE = ''; }catch(e){}
+/* count a letter-link visit only once a person is there (click, key, scroll, touch, or 8 s with the page in front), so mail scanners don't count;
+   a pass-on visit (-s) counts once per browser. Self-tests fire at once. */
+function fireVia(){
+  if(SELFTEST){ track('via-' + VIA_EV); return; }
+  var shareOnce = /-s$/.test(VIA_EV) || VIA_EV === 'share', done = false, shown = 0, tick = null;
+  if(shareOnce){ try{ var sv = JSON.parse(localStorage.getItem('ap.sv') || '[]'); if(Array.isArray(sv) && sv.indexOf(VIA_EV) >= 0) return; }catch(e){} }
+  function go(){
+    if(done) return; done = true; clearInterval(tick);
+    ['pointerdown', 'keydown', 'scroll', 'touchstart'].forEach(function(t){ window.removeEventListener(t, go, true); });
+    if(shareOnce){ try{ var a = JSON.parse(localStorage.getItem('ap.sv') || '[]'); if(!Array.isArray(a)) a = []; a.push(VIA_EV); localStorage.setItem('ap.sv', JSON.stringify(a.slice(-20))); }catch(e){} }
+    track('via-' + VIA_EV);
+  }
+  ['pointerdown', 'keydown', 'scroll', 'touchstart'].forEach(function(t){ window.addEventListener(t, go, {capture: true, passive: true}); });
+  tick = setInterval(function(){ if(document.visibilityState === 'visible' && ++shown >= 8) go(); }, 1000);
+}
+function shareLink(){ var own = ownCodes(); return SITE + '?via=' + (own.length ? own[own.length - 1] + '-s' : 'share'); }
+/* funnel: tool-start → vehicle-set (sticker ratings typed) → items-5 → full-check (ratings + empty weights + 5 items: a real answer for their vehicle)
+   → drag-move / near-limit / over-limit → print-sheet / scale-check → resumed (came back another day and changed it) → buy */
+var FUNNEL_EV = {'tool-start':1, 'vehicle-set':1, 'items-5':1, 'full-check':1, 'drag-move':1, 'near-limit':1, 'over-limit':1, 'print-sheet':1, 'scale-check':1, 'resumed':1,
+                 'pro-view':1, 'pro-limit':1, 'buy-click':1, 'bought-return':1, 'pro-unlocked':1, 'pro-gift':1, 'share-copy':1};
+var ALL_EVENTS = ['tool-start','sample-open','sample-drag','vehicle-set','base-scale','base-guess','item-own','items-5','full-check','drag-move','band-seen','nudge',
+                  'near-limit','over-limit','scale-check','print-sheet','resumed','units-metric','ref-rear','plan-copy','compare-view','csv-export',
+                  'pro-view','pro-limit','buy-click','bought-return','pro-unlocked','pro-notfound','pro-gift','code-miss','share-copy','backup','restore'];
+var ONCE = {}, QUEUE = [], SENDING = false, GC_READY = 0, WAITS = 0;
+/* one hit every 700 ms, the first 1.5 s after count.js loads: GoatCounter drops hits above ~4/s per visitor (bizz-handbell 11-24).
+   Self-tests send only "<event>.selftest*"; ?skipgc or localStorage.skipgc sends nothing. */
+function track(name){
+  try{
+    if(!GC_CODE) return;
+    if(SELFTEST){ QUEUE.push(name.indexOf('via-') === 0 ? name : name + '.' + SRC); drain(); return; }
+    if(SRC && FUNNEL_EV[name]) QUEUE.push(name + '.' + SRC);
+    QUEUE.push(name); drain();
+  }catch(e){}
+}
+function drain(){
+  if(SENDING || !QUEUE.length) return;
+  if(!(window.goatcounter && window.goatcounter.count)){ if(++WAITS > 75){ QUEUE.length = 0; return; } SENDING = true; setTimeout(function(){ SENDING = false; drain(); }, 400); return; }
+  if(!GC_READY) GC_READY = Date.now();
+  if(Date.now() - GC_READY < 1500){ SENDING = true; setTimeout(function(){ SENDING = false; drain(); }, 1500 - (Date.now() - GC_READY)); return; }
+  var n = QUEUE.shift(); SENDING = true;
+  try{ window.goatcounter.count({path: n, title: n, event: true}); }catch(e){}
+  setTimeout(function(){ SENDING = false; drain(); }, 700);
+}
+function trackOnce(name){ if(ONCE[name]) return; ONCE[name] = 1; track(name); }
+/* once per browser, ever: these count people, not visits */
+var EVER = (function(){ try{ var o = JSON.parse(localStorage.getItem('ap.ever') || '{}'); return o && typeof o === 'object' ? o : {}; }catch(e){ return {}; } })();
+function trackEver(name){ if(SELFTEST){ trackOnce(name); return; } if(EVER[name] || ONCE[name]) return; ONCE[name] = 1; EVER[name] = 1; try{ localStorage.setItem('ap.ever', JSON.stringify(EVER)); }catch(e){} track(name); }
+/* buy-click: the page is about to leave for Whop, so it can't wait in the queue: sent at once, tagged copy first */
+function trackNow(name){
+  try{
+    if(!GC_CODE) return;
+    if(SELFTEST || !(window.goatcounter && window.goatcounter.count)){ track(name); return; }
+    var list = SRC && FUNNEL_EV[name] ? [name + '.' + SRC, name] : [name];
+    list.forEach(function(n){ window.goatcounter.count({path: n, title: n, event: true}); });
+  }catch(e){}
+}
+/* someone is really here (a mail scanner that renders the page never presses, scrolls or touches anything) */
+var HUMAN = false, onHuman = [];
+['pointerdown', 'keydown', 'scroll', 'touchstart', 'wheel'].forEach(function(t){ window.addEventListener(t, function(){ if(HUMAN) return; HUMAN = true; onHuman.splice(0).forEach(function(f){ f(); }); }, {capture: true, passive: true}); });
+
+/* ---------- state ---------- */
+function lsGet(k, d){ try{ var t = localStorage.getItem(k); return t ? JSON.parse(t) : d; }catch(e){ return d; } }
+function lsSet(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); return true; }catch(e){ return false; } }
+function today(){ var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function guessUnits(){ try{ var l = (navigator.languages && navigator.languages[0]) || navigator.language || ''; return /^en-US$|^en$|-US$/i.test(l) ? 'us' : 'metric'; }catch(e){ return 'us'; } }
+function cleanState(st){
+  if(!st || st.v !== 1 || !Array.isArray(st.plans)) return null;
+  var ids = {}, out = [];
+  st.plans.slice(0, 100).forEach(function(p){ p = AX.cleanPlan(p); if(p && !ids[p.id]){ ids[p.id] = 1; out.push(p); } });
+  return {v:1, units: st.units === 'metric' ? 'metric' : 'us', plans: out, cur: typeof st.cur === 'string' ? st.cur : ''};
+}
+function loadState(){
+  var raw = null, st = null; try{ raw = localStorage.getItem(KEY); }catch(e){}
+  if(!raw) return null;
+  try{ st = JSON.parse(raw); }catch(e){}
+  var c = cleanState(st);
+  if(!c){ try{ localStorage.setItem('ap.unreadable.' + Date.now(), raw); }catch(e){} }   // never overwrite what we couldn't read without a copy
+  return c;
+}
+var S = loadState() || {v:1, units: guessUnits(), plans: [], cur: ''};
+var PRO = lsGet(PROKEY, {}) || {};
+function isPro(){ return !!(PRO && (PRO.email || PRO.gift)); }
+var SAVE_OK = true, STORAGE_WORKS = lsSet('ap.probe', 1);
+function setSaveOk(ok){ SAVE_OK = ok; $('noSave').classList.toggle('hide', ok); return ok; }
+function save(){ return setSaveOk(lsSet(KEY, S)); }
+function find(id){ for(var i = 0; i < S.plans.length; i++) if(S.plans[i].id === id) return S.plans[i]; return null; }
+function cur(){ return find(S.cur); }
+function ownPlans(){ return S.plans.filter(function(p){ return !p.sample; }); }
+var toastT = null;
+function say(t){ var el = $('toast'); el.textContent = t; el.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(function(){ el.classList.remove('show'); }, 3800); }
+
+/* ---------- units ---------- */
+function MET(){ return S.units === 'metric'; }
+function uW(){ return MET() ? 'kg' : 'lb'; }
+function uD(){ return MET() ? 'mm' : 'in'; }
+function uV(){ return MET() ? 'L' : 'gal'; }
+function showW(lb){ return AX.fmt(AX.wOut(lb, MET())); }
+function showD(inch){ return AX.fmt(AX.dOut(inch, MET())); }
+function fw(lb){ return showW(lb) + ' ' + uW(); }
+function fd(inch){ return showD(Math.abs(inch)) + ' ' + uD(); }
+function signed(lb){ var s = showW(Math.abs(lb)); return (lb < -0.5 ? '−' : '+') + s; }
+var FOOT = function(){ return MET() ? 300 / AX.MM_PER_IN : 12; };   // the "move it" step: 1 ft or 30 cm
+var FOOTW = function(){ return MET() ? '30 cm' : '1 ft'; };
+function inVal(inch){ return AX.dOut(inch, MET()); }
+function plainNum(x, dp){ if(!isFinite(x)) return ''; var f = Math.pow(10, dp || 0); return String(Math.round(x * f) / f); }
+
+/* ---------- plans ---------- */
+function newId(p){ return p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+function blankPlan(){ return AX.cleanPlan({id: newId('p'), name: 'My build', veh: {preset: 'other', base: 'scale'}, items: []}); }
+function samplePlan(){
+  var it = function(name, w, x, y){ return {id: newId('i'), name: name, w: w, x: x, y: y || 0}; };
+  return AX.cleanPlan({id: newId('s'), name: 'Sample van (made-up numbers)', sample: true,
+    veh: {preset: 'sprinter144', gvwr: 9000, gawrF: 4400, gawrR: 5400, base: 'scale', emptyF: 3300, emptyR: 2650, track: 68},
+    items: [it('Driver', 190, 18, 18), it('Passenger', 150, 18, -18), it('Wall and ceiling panels, insulation', 260, 86, 14), it('Kitchen cabinet and sink', 160, 62, -24),
+            {id: newId('i'), name: 'Fresh water tank', kind: 'tank', cap: 25, fluid: 'water', fill: 1, x: 92, y: 24},
+            it('Fridge', 60, 40, -26), it('Lithium batteries (2)', 60, 126, 26), it('Inverter, charger, wiring', 45, 110, 26),
+            it('Bed platform and mattress', 180, 160, 0), it('Garage gear under the bed', 260, 164, 0), it('Roof rack', 75, 88, -6), it('Solar panels (3)', 135, 108, -6),
+            it('Clothes and food', 120, 66, 8), it('Bikes on a hitch rack', 130, 218, 0)]});
+}
+function openPlan(id){ S.cur = id; save(); LAST_TOUCH = (cur() || {}).touched || 0; SEL = ''; renderAll(); }
+var LAST_TOUCH = (cur() || {}).touched || 0;
+
+/* measurement milestones for the person's own plan (never the sample) */
+function ownEdit(){
+  var p = cur(); if(!p) return;
+  p.touched = Date.now();
+  if(p.sample) return;
+  trackEver('tool-start');
+  if(LAST_TOUCH && Date.now() - LAST_TOUCH > 6 * 3600e3) trackEver('resumed');
+  LAST_TOUCH = Date.now();
+  milestones(p);
+}
+function weighted(p){ return p.items.filter(function(it){ return !it.off && AX.itemWeight(it) > 0; }).length; }
+function milestones(p){
+  if(!p || p.sample) return;
+  var v = p.veh, vs = v.wb > 0 && v.gvwr > 0 && v.gawrF > 0 && v.gawrR > 0, T = AX.totals(v, p.items), n = weighted(p);
+  if(vs) trackEver('vehicle-set');
+  if(T.baseKnown) trackEver(v.base === 'scale' ? 'base-scale' : 'base-guess');
+  if(n >= 1) trackEver('item-own');
+  if(n >= 5) trackEver('items-5');
+  if(vs && T.baseKnown && n >= 5){
+    trackEver('full-check');
+    var w = AX.worst(T);
+    if(w === 'close' || w === 'over') trackEver('near-limit');
+    if(w === 'over') trackEver('over-limit');
+  }
+}
+
+/* ---------- vehicle form ---------- */
+function fillPresets(){
+  $('vPreset').innerHTML = AX.PRESETS.map(function(p){ return '<option value="' + p.id + '">' + esc(p.name) + '</option>'; }).join('');
+}
+function renderVeh(){
+  var p = cur(), v = p.veh;
+  $('vPreset').value = v.preset;
+  $('vRef').value = v.ref;
+  Array.prototype.forEach.call(document.querySelectorAll('#vehPanel input[data-k]'), function(el){
+    if(el === document.activeElement) return;
+    var k = el.dataset.k, t = el.dataset.t, x = v[k];
+    el.classList.remove('bad');
+    if(t === 'p'){ el.value = plainNum(x, 0); return; }
+    if(!(x > 0)){ el.value = ''; return; }
+    el.value = t === 'w' ? plainNum(AX.wOut(x, MET()), 0) : plainNum(AX.dOut(x, MET()), MET() ? 0 : 1);
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('input[name=base]'), function(r){ r.checked = r.value === v.base; });
+  $('baseScale').classList.toggle('hide', v.base !== 'scale');
+  $('baseGuess').classList.toggle('hide', v.base !== 'guess');
+}
+function units(){
+  Array.prototype.forEach.call(document.querySelectorAll('[data-u]'), function(el){ el.textContent = el.dataset.u === 'w' ? uW() : el.dataset.u === 'd' ? uD() : uV(); });
+  $('uUS').setAttribute('aria-pressed', !MET()); $('uMet').setAttribute('aria-pressed', MET());
+}
+document.addEventListener('input', function(e){
+  var el = e.target;
+  if(!el.dataset || !el.dataset.k || !el.closest('#vehPanel')) return;
+  var p = cur(); if(!p) return;
+  var k = el.dataset.k, t = el.dataset.t, raw = el.value.trim(), n = AX.num(raw);
+  if(raw && !(n >= 0)){ el.classList.add('bad'); return; }
+  el.classList.remove('bad');
+  if(!raw) n = 0;
+  if(t === 'p'){ if(!raw) return; p.veh[k] = AX.clamp(n, 1, 99); }
+  else p.veh[k] = t === 'w' ? AX.wIn(n, MET()) : AX.dIn(n, MET());
+  if(k === 'wb' && p.veh.preset !== 'other' && Math.abs(p.veh.wb - AX.preset(p.veh.preset).wb) > 0.6){ p.veh.preset = 'other'; $('vPreset').value = 'other'; }
+  ownEdit(); save(); renderCalc();
+});
+$('vPreset').addEventListener('change', function(){
+  var p = cur(), pr = AX.preset(this.value);
+  p.veh.preset = pr.id;
+  if(pr.wb){ p.veh.wb = pr.wb; p.veh.foh = pr.foh; p.veh.roh = pr.roh; p.veh.width = pr.width; }
+  ownEdit(); save(); renderVeh(); renderItems(); renderCalc();
+});
+$('vRef').addEventListener('change', function(){ var p = cur(); p.veh.ref = this.value === 'rear' ? 'rear' : 'front'; if(p.veh.ref === 'rear' && !p.sample) trackEver('ref-rear'); ownEdit(); save(); renderItems(); renderCalc(); });
+Array.prototype.forEach.call(document.querySelectorAll('input[name=base]'), function(r){ r.addEventListener('change', function(){ var p = cur(); p.veh.base = this.value === 'scale' ? 'scale' : 'guess'; ownEdit(); save(); renderVeh(); renderCalc(); }); });
+
+/* ---------- items ---------- */
+/* position shown to the person: from the front axle (+ = behind it) or from the rear axle (+ = ahead of it) */
+function posShow(p, x){ return p.veh.ref === 'rear' ? (p.veh.wb || 0) - x : x; }
+function posTake(p, n){ return p.veh.ref === 'rear' ? (p.veh.wb || 0) - n : n; }
+function posWords(p){ return p.veh.ref === 'rear' ? uD() + ' ahead of the rear axle' : uD() + ' behind the front axle'; }
+function posPhrase(p, x){
+  var wb = p.veh.wb || 0;
+  if(p.veh.ref === 'rear'){ var a = wb - x; return Math.abs(a) < 0.5 ? 'right over the rear axle' : a > 0 ? fd(a) + ' ahead of the rear axle' : fd(a) + ' behind the rear axle'; }
+  return Math.abs(x) < 0.5 ? 'right over the front axle' : x > 0 ? fd(x) + ' behind the front axle' : fd(x) + ' ahead of the front axle';
+}
+var CHIPS = [
+  {n: 'Driver', at: .13}, {n: 'Passenger', at: .13}, {n: 'Batteries', at: .75}, {n: 'Fresh water tank', tank: 1, at: .6}, {n: 'Grey water tank', tank: 1, at: .55},
+  {n: 'Fridge', at: .4}, {n: 'Bed and mattress', at: 1.1}, {n: 'Cabinets', at: .5}, {n: 'Roof rack', at: .65}, {n: 'Solar panels', at: .7},
+  {n: 'Rooftop tent', at: .45}, {n: 'Drawers / storage system', at: 1.05}, {n: 'Bikes on a hitch rack', at: 'hitch'}, {n: 'Spare wheel carrier', at: 'tail'},
+  {n: 'Trailer tongue weight', at: 'hitch'}, {n: 'Winch and bull bar', at: 'nose'}
+];
+function chipX(p, c){
+  var v = p.veh, wb = v.wb || 140;
+  if(c.at === 'hitch') return wb + (v.roh || 40) + 14;
+  if(c.at === 'tail') return wb + (v.roh || 40) - 4;
+  if(c.at === 'nose') return -(v.foh || 30) + 4;
+  return Math.round(wb * c.at);
+}
+function renderChips(){ $('chips').innerHTML = CHIPS.map(function(c, i){ return '<button type="button" class="chip" data-c="' + i + '">+ ' + esc(c.n) + '</button>'; }).join(''); }
+function canAdd(p){ if(p.sample || isPro() || p.items.length < FREE_ITEMS) return true; proGate('More than ' + FREE_ITEMS + ' items in a plan'); return false; }
+/* a new item goes near where it usually sits, but not on top of another one, so its number can be grabbed */
+function freeSpot(p, x){
+  var W = p.veh.width || 76, ys = [0, -W / 4, W / 4, -W / 2.6, W / 2.6];
+  for(var k = 0; k < 12; k++) for(var j = 0; j < ys.length; j++){
+    var cx = x + k * 14, cy = ys[j];
+    if(!p.items.some(function(it){ return Math.abs(it.x - cx) < 13 && Math.abs(it.y - cy) < 13; })) return {x: cx, y: cy};
+  }
+  return {x: x, y: 0};
+}
+function addItem(c){
+  var p = cur(); if(!p || !canAdd(p)) return;
+  var at = freeSpot(p, c ? chipX(p, c) : Math.round((p.veh.wb || 140) * .5));
+  var it = c && c.tank ? {id: newId('i'), name: c.n, kind: 'tank', cap: 0, fluid: 'water', fill: 1} : {id: newId('i'), name: c ? c.n : '', w: 0};
+  it.x = at.x; it.y = at.y;
+  p.items.push(AX.cleanItem(it)); SEL = p.items[p.items.length - 1].id;
+  ownEdit(); save(); renderItems(); renderCalc();
+  var row = document.querySelector('.it[data-id="' + SEL + '"]');
+  if(row){ var f = row.querySelector(c ? (c.tank ? '.cap' : '.w') : '.nmi'); if(f){ f.focus(); try{ row.scrollIntoView({block: 'nearest'}); }catch(e){} } }
+}
+$('chips').addEventListener('click', function(e){ var b = e.target.closest('.chip'); if(b) addItem(CHIPS[+b.dataset.c]); });
+$('addItem').addEventListener('click', function(){ addItem(null); });
+var FILLS = [[1, 'Full'], [.75, '¾ full'], [.5, 'Half'], [.25, '¼ full'], [0, 'Empty']];
+function itemRow(p, it, i){
+  var tank = it.kind === 'tank', met = MET();
+  var wpart = tank
+    ? '<label class="lbl">Holds <input class="num cap" inputmode="decimal" value="' + (it.cap > 0 ? plainNum(AX.vOut(it.cap, met), 1) : '') + '" aria-label="Tank size"> ' + uV() + '</label>' +
+      '<select class="fl" aria-label="What is in it">' + Object.keys(AX.FLUIDS).map(function(k){ return '<option value="' + k + '"' + (k === it.fluid ? ' selected' : '') + '>' + AX.FLUIDS[k].name + '</option>'; }).join('') + '</select>' +
+      '<select class="fill" aria-label="How full">' + FILLS.map(function(f){ return '<option value="' + f[0] + '"' + (Math.abs(f[0] - it.fill) < .01 ? ' selected' : '') + '>' + f[1] + '</option>'; }).join('') + '</select>' +
+      '<span class="tw"></span>'
+    : '<label class="lbl">Weight <input class="num w" inputmode="decimal" value="' + (it.w > 0 ? plainNum(AX.wOut(it.w, met), 0) : '') + '" aria-label="Weight"> ' + uW() + '</label>';
+  var side = it.y > 0.5 ? 'L' : it.y < -0.5 ? 'R' : 'C';
+  return '<div class="it' + (it.id === SEL ? ' cur' : '') + (it.off ? ' off' : '') + '" data-id="' + it.id + '">' +
+    '<span class="no" title="Show it on the drawing">' + (i + 1) + '</span>' +
+    '<div class="r1"><input class="nmi" maxlength="60" placeholder="What is it?" value="' + esc(it.name) + '" aria-label="Item name">' + wpart +
+      '<button type="button" class="btn small ghost del" aria-label="Remove ' + esc(it.name || 'this item') + '">Remove</button></div>' +
+    '<div class="r2"><label class="lbl">At <input class="num x" inputmode="decimal" value="' + plainNum(inVal(posShow(p, it.x)), 0) + '" aria-label="Position"> ' + posWords(p) + '</label>' +
+      '<label class="lbl">Side <select class="sd"><option value="C"' + (side === 'C' ? ' selected' : '') + '>Middle</option><option value="L"' + (side === 'L' ? ' selected' : '') + '>Left</option><option value="R"' + (side === 'R' ? ' selected' : '') + '>Right</option></select></label>' +
+      '<label class="lbl' + (side === 'C' ? ' hide' : '') + '"><input class="num y" inputmode="decimal" style="width:80px" value="' + plainNum(inVal(Math.abs(it.y)), 0) + '" aria-label="Distance from the middle"> ' + uD() + ' from the middle</label>' +
+      '<label class="opt" style="margin:0"><input type="checkbox" class="on"' + (it.off ? '' : ' checked') + '> In the load</label>' +
+      '<span class="eff"></span></div></div>';
+}
+function renderItems(){
+  var p = cur();
+  $('items').innerHTML = p.items.map(function(it, i){ return itemRow(p, it, i); }).join('') || '<p style="margin:0">Nothing yet. Tap one of the buttons above, or add an item, then drag its number on the drawing to where it will sit.</p>';
+  $('itemCount').textContent = p.sample || isPro() ? '' : p.items.length + ' of ' + FREE_ITEMS + ' items (free)';
+}
+function rowItem(el){ var row = el.closest('.it'), p = cur(); if(!row || !p) return null; for(var i = 0; i < p.items.length; i++) if(p.items[i].id === row.dataset.id) return {p: p, it: p.items[i], i: i, row: row}; return null; }
+$('items').addEventListener('input', function(e){
+  var r = rowItem(e.target); if(!r) return;
+  var el = e.target, it = r.it, raw = el.value.trim(), n = AX.num(raw), met = MET();
+  if(el.classList.contains('nmi')){ it.name = el.value.slice(0, 60); ownEdit(); save(); renderCalc(); return; }
+  if(raw && !isFinite(n)){ el.classList.add('bad'); return; }
+  el.classList.remove('bad');
+  if(!raw) n = 0;
+  if(el.classList.contains('w')){ if(n < 0){ el.classList.add('bad'); return; } it.w = Math.min(AX.wIn(n, met), 40000); }
+  else if(el.classList.contains('cap')){ if(n < 0){ el.classList.add('bad'); return; } it.cap = Math.min(AX.vIn(n, met), 2000); }
+  else if(el.classList.contains('x')){ if(!raw) return; it.x = AX.clamp(posTake(r.p, AX.dIn(n, met)), -1200, 1200); }
+  else if(el.classList.contains('y')){ var s = it.y < 0 ? -1 : 1; it.y = s * AX.clamp(Math.abs(AX.dIn(n, met)), 0, 200); }
+  else return;
+  SEL = it.id; ownEdit(); save(); renderCalc();
+});
+$('items').addEventListener('change', function(e){
+  var r = rowItem(e.target); if(!r) return;
+  var el = e.target, it = r.it;
+  if(el.classList.contains('fl')) it.fluid = el.value;
+  else if(el.classList.contains('fill')) it.fill = +el.value;
+  else if(el.classList.contains('on')){ it.off = !el.checked; r.row.classList.toggle('off', it.off); }
+  else if(el.classList.contains('sd')){
+    var w = (cur().veh.width || 76) / 4, mag = Math.abs(it.y) > 0.5 ? Math.abs(it.y) : w;
+    it.y = el.value === 'L' ? mag : el.value === 'R' ? -mag : 0;
+    ownEdit(); save(); renderItems(); renderCalc(); return;
+  } else return;
+  ownEdit(); save(); renderCalc();
+});
+$('items').addEventListener('click', function(e){
+  var r = rowItem(e.target); if(!r) return;
+  if(e.target.closest('.del')){
+    r.p.items.splice(r.i, 1); if(SEL === r.it.id) SEL = '';
+    ownEdit(); save(); renderItems(); renderCalc(); return;
+  }
+  if(SEL !== r.it.id){ select(r.it.id); }
+});
+$('items').addEventListener('focusin', function(e){ var r = rowItem(e.target); if(r && SEL !== r.it.id) select(r.it.id); });
+function select(id){
+  SEL = id;
+  Array.prototype.forEach.call(document.querySelectorAll('.it'), function(row){ row.classList.toggle('cur', row.dataset.id === id); });
+  var p = cur(); if(p && !p.sample && id) trackEver('band-seen');
+  renderCalc();
+}
+
+/* ---------- drawing ---------- */
+var SEL = '';
+var VB = null;   // current viewBox geometry, for dragging
+function geo(p){
+  var v = p.veh, wb = v.wb > 0 ? v.wb : 140, foh = v.foh || Math.round(wb * .26), roh = v.roh || Math.round(wb * .33), W = v.width || 76;
+  var xs = p.items.map(function(it){ return it.x; }), lo = Math.min(-foh, Math.min.apply(null, xs.concat([0]))) - 18, hi = Math.max(wb + roh, Math.max.apply(null, xs.concat([0]))) + 30;
+  return {wb: wb, foh: foh, roh: roh, W: W, x0: lo, x1: hi, y0: -W / 2 - 24, y1: W / 2 + 46};
+}
+function markR(w){ return Math.max(6.5, Math.min(17, Math.sqrt(Math.max(w, 1)) * .9)); }
+function bandSvg(g, b, cls, fill){
+  if(!b || b.empty) return '';
+  var a = Math.max(b.lo, g.x0), z = Math.min(b.hi, g.x1);
+  if(!(z > a)) return '';
+  return '<rect class="' + cls + '" fill-opacity="' + (cls === 'b1' ? .3 : .38) + '" x="' + a.toFixed(1) + '" y="' + (-g.W / 2 - 6) + '" width="' + (z - a).toFixed(1) + '" height="' + (g.W + 12) + '" fill="' + fill + '"/>';
+}
+function renderDraw(){
+  var p = cur(), g = geo(p), v = p.veh, met = MET(), svg = [], css = getComputedStyle(document.documentElement);
+  var C = function(n){ return css.getPropertyValue(n).trim(); };
+  VB = g;
+  $('draw').setAttribute('viewBox', [g.x0, g.y0, g.x1 - g.x0, g.y1 - g.y0].map(function(n){ return n.toFixed(1); }).join(' '));
+  var selI = -1; p.items.forEach(function(it, i){ if(it.id === SEL) selI = i; });
+  var T = AX.totals(v, p.items), b1 = selI >= 0 && v.wb > 0 ? AX.band(v, p.items, selI, 1) : null, b9 = b1 ? AX.band(v, p.items, selI, AX.NEAR) : null;
+  // body
+  svg.push('<rect x="' + (-g.foh) + '" y="' + (-g.W / 2) + '" width="' + (g.foh + g.wb + g.roh) + '" height="' + g.W + '" rx="10" fill="' + C('--card') + '" stroke="' + C('--ink') + '" stroke-width="1.6"/>');
+  svg.push('<path d="M' + (-g.foh + 14) + ' ' + (-g.W / 2 + 6) + 'v' + (g.W - 12) + '" stroke="' + C('--rule') + '" stroke-width="1.2"/>');
+  if(b1){ svg.push(bandSvg(g, b1, 'b1', C('--yel'))); svg.push(bandSvg(g, b9, 'b9', C('--green'))); }
+  // wheels and axles
+  [0, g.wb].forEach(function(x){
+    svg.push('<path d="M' + x + ' ' + (-g.W / 2 - 4) + 'V' + (g.W / 2 + 4) + '" stroke="' + C('--ink') + '" stroke-width="1.4" stroke-dasharray="4 3"/>');
+    [-1, 1].forEach(function(s){ svg.push('<rect x="' + (x - 14) + '" y="' + (s < 0 ? -g.W / 2 - 6 : g.W / 2 - 3) + '" width="28" height="9" rx="2" fill="' + C('--asphalt') + '"/>'); });
+  });
+  svg.push('<text x="0" y="' + (g.W / 2 + 18) + '" font-size="8.5" font-weight="700" text-anchor="middle" fill="' + C('--ink') + '">FRONT AXLE</text>');
+  svg.push('<text x="' + g.wb + '" y="' + (g.W / 2 + 18) + '" font-size="8.5" font-weight="700" text-anchor="middle" fill="' + C('--ink') + '">REAR AXLE</text>');
+  svg.push('<text x="' + (-g.foh - 4) + '" y="' + (-g.W / 2 - 10) + '" font-size="8" font-weight="700" fill="' + C('--ink') + '">◀ FRONT</text>');
+  // ruler from the chosen axle
+  var step = met ? 250 / AX.MM_PER_IN : 12, ref = v.ref === 'rear' ? g.wb : 0, dir = v.ref === 'rear' ? -1 : 1, yR = g.W / 2 + 30, every = Math.max(1, Math.ceil(36 / step));
+  for(var k = Math.ceil((g.x0 - ref) / step) - 1; k * step + ref <= g.x1; k++){
+    var x = ref + k * step; if(x < g.x0 + 2) continue;
+    var lab = k % every === 0;
+    svg.push('<path d="M' + x.toFixed(1) + ' ' + yR + 'v' + (lab ? 6 : 3) + '" stroke="' + C('--ink') + '" stroke-width="1"/>');
+    if(lab) svg.push('<text x="' + x.toFixed(1) + '" y="' + (yR + 14) + '" font-size="7" text-anchor="middle" fill="' + C('--ink') + '">' + AX.fmt(Math.round(AX.dOut(k * step * dir, met))) + '</text>');
+  }
+  svg.push('<path d="M' + g.x0 + ' ' + yR + 'H' + g.x1 + '" stroke="' + C('--ink') + '" stroke-width="1"/>');
+  // items, heaviest drawn first so small ones stay on top; the selected one last
+  var order = p.items.map(function(it, i){ return i; }).sort(function(a, b){ return (p.items[a].id === SEL) - (p.items[b].id === SEL) || AX.itemWeight(p.items[b]) - AX.itemWeight(p.items[a]); });
+  order.forEach(function(i){
+    var it = p.items[i], w = AX.itemWeight(it), r = markR(w), sel = it.id === SEL;
+    var y = AX.clamp(it.y, -g.W / 2 - 4, g.W / 2 + 4);   // + y = left of centre. Seen from above with the front on the left, the vehicle's left side is the bottom of the drawing
+    svg.push('<g class="mk" data-id="' + it.id + '" transform="translate(' + it.x.toFixed(1) + ' ' + y.toFixed(1) + ')" tabindex="0" role="button" aria-label="' + esc((i + 1) + '. ' + (it.name || 'Item') + ', ' + posPhrase(p, it.x)) + '">' +
+      '<circle r="' + (r + 7) + '" fill="none" pointer-events="all"/>' +
+      '<circle r="' + r.toFixed(1) + '" fill="' + (it.off ? C('--card') : sel ? C('--yel') : C('--asphalt')) + '" stroke="' + C('--ink') + '" stroke-width="' + (sel ? 2.4 : 1.2) + '"' + (it.off ? ' stroke-dasharray="3 2"' : '') + '/>' +
+      '<text y="3" font-size="8.5" font-weight="800" text-anchor="middle" fill="' + (it.off || sel ? '#16181b' : '#ffffff') + '" pointer-events="none">' + (i + 1) + '</text></g>');
+  });
+  $('draw').innerHTML = svg.join('');
+  var leg = ['<span>Drag a number to move it. Front is on the left. Ruler: ' + uD() + ' from the ' + (v.ref === 'rear' ? 'rear' : 'front') + ' axle.</span>'];
+  if(b1) leg.push('<span><i class="sw" style="background:' + C('--green') + '"></i>Both axles under 90% of their rating</span><span><i class="sw" style="background:' + C('--yel') + '"></i>Under the rating, but within 10%</span>');
+  $('legend').innerHTML = leg.join('');
+  return T;
+}
+function svgPoint(e){ var s = $('draw'), m = s.getScreenCTM(); if(!m) return null; var pt = s.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; return pt.matrixTransform(m.inverse()); }
+var DRAG = null;
+$('draw').addEventListener('pointerdown', function(e){
+  var g = e.target.closest('.mk'); if(!g) return;
+  var p = cur(), it = null; p.items.forEach(function(x){ if(x.id === g.dataset.id) it = x; }); if(!it) return;
+  var pt = svgPoint(e); if(!pt) return;
+  e.preventDefault();
+  if(SEL !== it.id){ SEL = it.id; Array.prototype.forEach.call(document.querySelectorAll('.it'), function(row){ row.classList.toggle('cur', row.dataset.id === it.id); }); if(!p.sample) trackEver('band-seen'); renderCalc(); g = document.querySelector('.mk[data-id="' + it.id + '"]'); }
+  DRAG = {id: it.id, it: it, dx: pt.x - it.x, dy: pt.y - it.y, moved: false, g: g, x0: it.x, y0: it.y, pid: e.pointerId};
+  try{ $('draw').setPointerCapture(e.pointerId); }catch(err){}
+  g.classList.add('drag');
+});
+$('draw').addEventListener('pointermove', function(e){
+  if(!DRAG || e.pointerId !== DRAG.pid) return;
+  var pt = svgPoint(e); if(!pt) return;
+  var g = VB, snap = MET() ? 10 / AX.MM_PER_IN : 1;
+  var x = Math.round((pt.x - DRAG.dx) / snap) * snap, y = pt.y - DRAG.dy;
+  x = AX.clamp(x, g.x0 + 4, g.x1 - 4); y = AX.clamp(Math.round(y / snap) * snap, -g.W / 2, g.W / 2);
+  if(Math.abs(y) < 2) y = 0;
+  if(!DRAG.moved && Math.abs(x - DRAG.x0) < 1 && Math.abs(y - DRAG.y0) < 1) return;
+  DRAG.moved = true; DRAG.it.x = x; DRAG.it.y = y;
+  DRAG.g.setAttribute('transform', 'translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ')');
+  renderNumbers();
+  var row = document.querySelector('.it[data-id="' + DRAG.id + '"]');
+  if(row){ var xi = row.querySelector('.x'); if(xi) xi.value = plainNum(inVal(posShow(cur(), x)), 0); }
+});
+function endDrag(e){
+  if(!DRAG || (e && e.pointerId !== DRAG.pid)) return;
+  var d = DRAG; DRAG = null;
+  if(d.moved){ var p = cur(); if(p.sample) trackEver('sample-drag'); else trackEver('drag-move'); ownEdit(); save(); renderItems(); }
+  renderCalc();
+}
+$('draw').addEventListener('pointerup', endDrag);
+$('draw').addEventListener('pointercancel', function(e){ if(DRAG && e.pointerId === DRAG.pid){ DRAG.it.x = DRAG.x0; DRAG.it.y = DRAG.y0; DRAG.moved = false; DRAG = null; renderCalc(); } });
+$('draw').addEventListener('keydown', function(e){
+  var g = e.target.closest && e.target.closest('.mk'); if(!g) return;
+  var p = cur(), it = null; p.items.forEach(function(x){ if(x.id === g.dataset.id) it = x; }); if(!it) return;
+  var step = e.shiftKey ? FOOT() : (MET() ? 10 / AX.MM_PER_IN : 1), k = e.key;
+  if(k === 'Enter' || k === ' '){ e.preventDefault(); select(it.id); return; }
+  if(['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].indexOf(k) < 0) return;
+  e.preventDefault();
+  if(k === 'ArrowLeft') it.x -= step; if(k === 'ArrowRight') it.x += step;
+  if(k === 'ArrowDown') it.y = Math.min(it.y + step, (p.veh.width || 76) / 2); if(k === 'ArrowUp') it.y = Math.max(it.y - step, -(p.veh.width || 76) / 2);
+  SEL = it.id; ownEdit(); save(); renderItems(); renderCalc();
+  var again = document.querySelector('.mk[data-id="' + it.id + '"]'); if(again) again.focus();
+});
+
+/* ---------- results ---------- */
+function axleBlock(name, load, rating, st, ratingName){
+  var pct = rating > 0 ? load / rating : NaN;
+  var bar = rating > 0 ? '<div class="bar ' + st + '"><i style="width:' + Math.max(0, Math.min(100, pct * 100)).toFixed(1) + '%"></i><u></u></div>' : '';
+  var spare = rating > 0 ? (load <= rating ? fw(rating - load) + ' to spare' : fw(load - rating) + ' over') : 'Type the ' + ratingName + ' from the sticker';
+  var tag = st === 'over' ? 'Over' : st === 'close' ? 'Close' : st === 'ok' ? 'Under' : '';
+  return '<div class="axl"><div class="nm"><span>' + name + '</span>' + (tag ? '<span class="tag ' + st + '">' + tag + (isFinite(pct) ? ' · ' + AX.pct(load, rating) + '%' : '') + '</span>' : '') + '</div>' +
+    '<div><span class="big">' + (isFinite(load) ? fw(load) : '–') + '</span>' + (rating > 0 ? ' <span class="of">of ' + fw(rating) + ' ' + ratingName + '</span>' : '') + '</div>' + bar + '<div class="of">' + spare + '</div></div>';
+}
+var lastNumbers = '';
+function renderNumbers(){
+  var p = cur(), v = p.veh, T = AX.totals(v, p.items), h = [];
+  h.push('<div class="hd"><span>Estimate</span><span>' + esc(new Date().toLocaleDateString('en-US', {month: 'short', day: 'numeric', year: 'numeric'})) + '</span></div>');
+  if(!(v.wb > 0)){ h.push('<p class="tnote">Type the wheelbase (step 1) to share the weight between the axles.</p>'); }
+  else if(!T.baseKnown){
+    h.push('<div class="tnote"><p><b>Your build adds ' + fw(T.addT) + '</b>: ' + signed(T.addF) + ' ' + uW() + ' on the front axle, ' + signed(T.addR) + ' ' + uW() + ' on the rear.</p>' +
+      '<p>Add the empty vehicle\'s axle weights (step 1) to see the totals against your ratings.</p></div>');
+  } else {
+    h.push(axleBlock('Front axle', T.f, v.gawrF, T.sF, 'GAWR'));
+    h.push(axleBlock('Rear axle', T.r, v.gawrR, T.sR, 'GAWR'));
+    h.push(axleBlock('Whole vehicle', T.t, v.gvwr, T.sT, 'GVWR'));
+    var n = [];
+    n.push('<p>Your build adds <b>' + fw(T.addT) + '</b>: ' + signed(T.addF) + ' ' + uW() + ' on the front, ' + signed(T.addR) + ' ' + uW() + ' on the rear.</p>');
+    if(T.t > 0) n.push('<p>Front axle share: ' + Math.round(T.frontShare * 100) + '% loaded' + (T.baseF + T.baseR > 0 ? ' (' + Math.round(T.baseF / (T.baseF + T.baseR) * 100) + '% empty)' : '') + '.</p>');
+    if(T.liftFront > 0.5) n.push('<p>Weight behind the rear axle takes ' + fw(T.liftFront) + ' off the front axle.</p>');
+    if(T.addT > 0 && Math.abs(T.sideY) >= 0.5) n.push('<p>The added weight sits ' + fd(T.sideY) + ' ' + (T.sideY > 0 ? 'left' : 'right') + ' of the middle' + (isFinite(T.sideDiff) && Math.abs(T.sideDiff) >= 1 ? ': the ' + (T.sideDiff > 0 ? 'left' : 'right') + ' wheels carry about ' + fw(Math.abs(T.sideDiff)) + ' more than the other side' : '') + '.</p>');
+    h.push('<div class="tnote">' + n.join('') + '</div>');
+    var w = AX.worst(T), names = [];
+    [['front axle', T.sF], ['rear axle', T.sR], ['whole vehicle (GVWR)', T.sT]].forEach(function(x){ if(x[1] === w) names.push(x[0]); });
+    if(w === 'over') h.push('<div class="alert over">Over the ' + names.join(' and ') + ' rating on these numbers. Check the numbers, move or cut weight, and weigh the vehicle loaded before you drive it like this.</div>');
+    else if(w === 'close') h.push('<div class="alert close">Within 10% of the ' + names.join(' and ') + ' rating. A small error in any number can put you over: weigh the vehicle loaded, front and rear axle separately, before you travel.</div>');
+    if(T.guess) h.push('<div class="alert guess">The empty axle weights are a guess from the curb weight. They can be off by hundreds of ' + (MET() ? 'kilos' : 'pounds') + ' per axle. A scale ticket of the empty vehicle replaces the guess.</div>');
+    if((v.gawrF > 0 || v.gawrR > 0) && !(v.gvwr > 0)) h.push('<p class="tnote">Add the GVWR too: the whole vehicle has its own limit, lower than the two axles added up.</p>');
+  }
+  h.push('<p class="fine">An estimate from the numbers you typed. Your door sticker and a scale ticket are what count; this can\'t tell you the vehicle is safe or legal.</p>');
+  var html = h.join('');
+  if(html !== lastNumbers){ $('ticket').innerHTML = html; lastNumbers = html; }
+  // mini bar
+  if(v.wb > 0 && T.baseKnown){
+    var m = function(lbl, load, rating, st){ return '<span class="' + st + '">' + lbl + ' ' + (rating > 0 ? AX.pct(load, rating) + '%' : showW(load)) + '</span>'; };
+    $('mini').innerHTML = m('Front', T.f, v.gawrF, T.sF) + m('Rear', T.r, v.gawrR, T.sR) + m('Total', T.t, v.gvwr, T.sT);
+  } else $('mini').innerHTML = '<span>Fill in step 1 to see the axle loads</span>';
+  // each row's share
+  p.items.forEach(function(it){
+    var row = document.querySelector('.it[data-id="' + it.id + '"]'); if(!row) return;
+    var w = AX.itemWeight(it), s = AX.split(w, it.x, v.wb), eff = row.querySelector('.eff'), tw = row.querySelector('.tw');
+    if(tw) tw.textContent = '= ' + fw(w);
+    if(eff) eff.textContent = it.off ? 'Not in the load' : !(w > 0) ? '' : !(v.wb > 0) ? fw(w) : 'front ' + signed(s.f) + ' · rear ' + signed(s.r) + ' ' + uW();
+  });
+  renderSel(T);
+  return T;
+}
+function renderSel(T){
+  var p = cur(), v = p.veh, idx = -1; p.items.forEach(function(it, i){ if(it.id === SEL) idx = i; });
+  var box = $('selBox');
+  if(idx < 0 || !(v.wb > 0)){ box.classList.add('hide'); return; }
+  var it = p.items[idx], w = AX.itemWeight(it), s = AX.split(w, it.x, v.wb), h = [];
+  h.push('<h3>' + (idx + 1) + ' · ' + esc(it.name || 'Item') + '</h3>');
+  if(!(w > 0)){ h.push('<p>Type its ' + (it.kind === 'tank' ? 'size' : 'weight') + ' in the list, then drag it on the drawing to where it will sit.</p>'); box.innerHTML = h.join(''); box.classList.remove('hide'); return; }
+  h.push('<p><b>' + fw(w) + '</b>, ' + posPhrase(p, it.x) + (it.off ? ' (left out of the load right now)' : '') + '. It puts ' + signed(s.f) + ' ' + uW() + ' on the front axle and ' + signed(s.r) + ' ' + uW() + ' on the rear.</p>');
+  var mv = AX.moveEffect(w, FOOT(), v.wb);
+  h.push('<p>Moving it ' + FOOTW() + ' toward the back puts ' + fw(mv) + ' more on the rear axle and takes the same off the front. Toward the front does the opposite.</p>');
+  var b1 = AX.band(v, p.items, idx, 1), b9 = AX.band(v, p.items, idx, AX.NEAR);
+  if(b1 && (v.gawrF > 0 || v.gawrR > 0)){
+    var g = VB || geo(p);
+    var where = function(b){
+      var lo = Math.max(b.lo, g.x0), hi = Math.min(b.hi, g.x1);
+      if(b.empty || hi < lo) return null;
+      var a = isFinite(b.lo) && b.lo > g.x0 ? posPhrase(p, b.lo) : null, z = isFinite(b.hi) && b.hi < g.x1 ? posPhrase(p, b.hi) : null;
+      if(!a && !z) return 'anywhere on the vehicle';
+      if(a && z) return 'from ' + a + ' to ' + z;
+      return a ? 'from ' + a + ' to the back' : 'from the front to ' + z;
+    };
+    var w1 = where(b1), w9 = b9 ? where(b9) : null;
+    if(!w1) h.push('<p class="err">With everything else where it is, no spot keeps both axles under their ratings with this item. Something else has to move or come out.</p>');
+    else {
+      h.push('<p>With everything else where it is, both axles stay under their ratings ' + w1 + (w9 ? '; under 90% ' + w9 : '; no spot keeps both under 90%') + ' (the coloured band on the drawing).</p>');
+    }
+    if(b1.gvw && !it.off) h.push('<p class="err">The whole vehicle is over its GVWR with this on board, wherever it goes.</p>');
+  }
+  h.push('<div class="nudge"><button type="button" class="btn small ghost" data-mv="-1">◀ ' + FOOTW() + ' forward</button><button type="button" class="btn small ghost" data-mv="1">' + FOOTW() + ' back ▶</button></div>');
+  box.innerHTML = h.join(''); box.classList.remove('hide');
+}
+$('selBox').addEventListener('click', function(e){
+  var b = e.target.closest('[data-mv]'); if(!b) return;
+  var p = cur(), it = null; p.items.forEach(function(x){ if(x.id === SEL) it = x; }); if(!it) return;
+  it.x = AX.clamp(it.x + (+b.dataset.mv) * FOOT(), -1200, 1200);
+  if(!p.sample) trackEver('nudge');
+  ownEdit(); save(); renderItems(); renderCalc();
+});
+function renderCalc(){
+  var p = cur(); if(!p) return;
+  renderDraw(); var T = renderNumbers(); renderScale(T);
+}
+
+/* ---------- step 3: the scale ---------- */
+function renderScale(T){
+  var p = cur(), v = p.veh, sc = p.scale, out = $('scOut');
+  if(document.activeElement !== $('scF')) $('scF').value = sc && sc.f ? plainNum(AX.wOut(sc.f, MET()), 0) : '';
+  if(document.activeElement !== $('scR')) $('scR').value = sc && sc.r ? plainNum(AX.wOut(sc.r, MET()), 0) : '';
+  if(!sc || !(v.wb > 0) || !T.baseKnown){ out.innerHTML = sc && !T.baseKnown ? '<p>Add the empty axle weights in step 1 to compare.</p>' : ''; return; }
+  var r = AX.residual({f: T.f, r: T.r}, sc, v.wb), rows = [['Front axle', T.f, sc.f], ['Rear axle', T.r, sc.r], ['Whole vehicle', T.t, sc.f + sc.r]];
+  var h = ['<div class="tblwrap"><table class="cmp"><tr><th></th><th>Plan</th><th>Scale</th><th>Difference</th></tr>' + rows.map(function(x){ return '<tr><td>' + x[0] + '</td><td>' + showW(x[1]) + '</td><td>' + showW(x[2]) + '</td><td>' + signed(x[2] - x[1]) + ' ' + uW() + '</td></tr>'; }).join('') + '</table></div>'];
+  if(Math.abs(r.dW) < Math.max(20, T.t * 0.01)) h.push('<p>The plan is within ' + fw(Math.abs(r.dW)) + ' of the scale on the whole vehicle.' + (Math.abs(r.dF) > 40 ? ' The split between the axles is off by ' + fw(Math.abs(r.dF)) + ': something sits further ' + (r.dF > 0 ? 'forward' : 'back') + ' than the plan says.' : '') + '</p>');
+  else if(r.dW > 0) h.push('<p>The scale says ' + fw(r.dW) + ' more than the plan. It acts like ' + fw(r.dW) + ' sitting ' + (isFinite(r.x) ? posPhrase(p, r.x) : 'somewhere') + ' that isn\'t on the list (or items heavier than you typed). Add it so the plan matches before you change the layout.</p>');
+  else h.push('<p>The scale says ' + fw(-r.dW) + ' less than the plan. Some weights in the list are higher than real, or something on the list wasn\'t in the vehicle.</p>');
+  var sF = AX.status(sc.f, v.gawrF), sR = AX.status(sc.r, v.gawrR), sT = AX.status(sc.f + sc.r, v.gvwr);
+  if([sF, sR, sT].indexOf('over') >= 0) h.push('<div class="alert over">The scale ticket is over a rating on your sticker. That number is measured, not estimated.</div>');
+  else if([sF, sR, sT].indexOf('close') >= 0) h.push('<div class="alert close">The scale ticket is within 10% of a rating on your sticker.</div>');
+  out.innerHTML = h.join('');
+}
+['scF', 'scR'].forEach(function(id){ $(id).addEventListener('input', function(){
+  var p = cur(), f = AX.num($('scF').value), r = AX.num($('scR').value), met = MET();
+  this.classList.toggle('bad', !!this.value.trim() && !(AX.num(this.value) > 0));
+  if(f > 0 && r > 0){ p.scale = {f: AX.wIn(f, met), r: AX.wIn(r, met), date: today()}; if(!p.sample) trackEver('scale-check'); }
+  else if(!$('scF').value.trim() && !$('scR').value.trim()) p.scale = null;
+  ownEdit(); save(); renderNumbers(); renderScale(AX.totals(p.veh, p.items));
+}); });
+
+/* ---------- plan bar ---------- */
+function renderBar(){
+  var p = cur(), own = ownPlans();
+  if(document.activeElement !== $('planName')) $('planName').value = p.name;
+  $('planPick').innerHTML = S.plans.map(function(x){ return '<option value="' + x.id + '"' + (x.id === p.id ? ' selected' : '') + '>' + esc(x.name) + '</option>'; }).join('');
+  $('planPick').classList.toggle('hide', S.plans.length < 2);
+  $('sampleBar').classList.toggle('hide', !p.sample);
+  $('planCopy').classList.toggle('hide', p.sample);
+  $('btnCmp').classList.toggle('hide', own.length < 2 && !isPro());
+}
+$('planName').addEventListener('input', function(){ var p = cur(); p.name = this.value.slice(0, 80) || 'My build'; ownEdit(); save(); });
+$('planName').addEventListener('change', function(){ renderBar(); });
+$('planPick').addEventListener('change', function(){ openPlan(this.value); });
+function canNewPlan(){ if(isPro() || ownPlans().length < FREE_PLANS) return true; proGate('A second plan'); return false; }
+$('planNew').addEventListener('click', function(){ if(!canNewPlan()) return; var p = blankPlan(); S.plans.push(p); openPlan(p.id); trackEver('tool-start'); scrollToApp(); });
+$('planCopy').addEventListener('click', function(){
+  var p = cur(); if(!canNewPlan()) return;
+  var c = AX.cleanPlan(JSON.parse(JSON.stringify(p))); c.id = newId('p'); c.name = (p.name + ' (copy)').slice(0, 80); c.items.forEach(function(it){ it.id = newId('i'); }); c.scale = null;
+  S.plans.push(c); trackEver('plan-copy'); openPlan(c.id); say('Copied. Move things around in this one and compare.');
+});
+$('uUS').addEventListener('click', function(){ setUnits('us'); });
+$('uMet').addEventListener('click', function(){ setUnits('metric'); });
+function setUnits(u){ if(S.units === u) return; S.units = u; if(u === 'metric') trackEver('units-metric'); save(); renderAll(); }
+function startMine(){
+  var own = ownPlans(), p = own[0];
+  if(!p){ p = blankPlan(); S.plans.push(p); }
+  trackEver('tool-start'); openPlan(p.id); scrollToApp();
+}
+function scrollToApp(){ setTimeout(function(){ try{ $('app').scrollIntoView({block: 'start'}); }catch(e){} }, 30); }
+$('goMine').addEventListener('click', startMine);
+$('sampleToMine').addEventListener('click', startMine);
+$('goSample').addEventListener('click', function(){
+  var s = null; S.plans.forEach(function(p){ if(p.sample) s = p; });
+  if(!s){ s = samplePlan(); S.plans.push(s); }
+  track('sample-open'); openPlan(s.id); SEL = s.items[s.items.length - 1].id; renderAll(); scrollToApp();
+});
+
+/* ---------- compare, CSV, print ---------- */
+function proOnly(why){ if(isPro()) return true; proGate(why); return false; }
+$('btnCmp').addEventListener('click', function(){
+  if(!proOnly('Comparing plans')) return;
+  var cell = function(load, rating){ var st = AX.status(load, rating); return '<td>' + showW(load) + (rating > 0 ? ' <span class="tag ' + st + '">' + AX.pct(load, rating) + '%</span>' : '') + '</td>'; };
+  var rows = S.plans.map(function(p){ var T = AX.totals(p.veh, p.items); return '<tr><td>' + esc(p.name) + '</td>' + (p.veh.wb > 0 && T.baseKnown ? cell(T.f, p.veh.gawrF) + cell(T.r, p.veh.gawrR) + cell(T.t, p.veh.gvwr) : '<td colspan="3">Needs the wheelbase and empty weights</td>') + '</tr>'; });
+  $('cmpBody').innerHTML = '<table class="cmp"><tr><th>Plan</th><th>Front (' + uW() + ')</th><th>Rear (' + uW() + ')</th><th>Total (' + uW() + ')</th></tr>' + rows.join('') + '</table>';
+  trackEver('compare-view');
+  try{ $('cmpDlg').showModal(); }catch(e){ $('cmpDlg').setAttribute('open', ''); }
+});
+$('cmpClose').addEventListener('click', function(){ try{ $('cmpDlg').close(); }catch(e){ $('cmpDlg').removeAttribute('open'); } });
+function download(name, text, type){
+  var blob = new Blob([text], {type: type}), a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+function csvCell(s){ s = String(s); if(/^[=+\-@\t\r]/.test(s)) s = "'" + s; return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }
+$('btnCsv').addEventListener('click', function(){
+  if(!proOnly('Exporting the list')) return;
+  var p = cur(), v = p.veh, met = MET();
+  var lines = [['#', 'Item', 'Weight (' + uW() + ')', 'Position (' + posWords(p) + ')', 'Side (' + uD() + ', + = left)', 'Front axle share (' + uW() + ')', 'Rear axle share (' + uW() + ')', 'In the load'].map(csvCell).join(',')];
+  p.items.forEach(function(it, i){ var w = AX.itemWeight(it), s = AX.split(w, it.x, v.wb);
+    lines.push([i + 1, it.name, plainNum(AX.wOut(w, met), 1), plainNum(inVal(posShow(p, it.x)), 0), plainNum(inVal(it.y), 0), plainNum(AX.wOut(s.f, met), 1), plainNum(AX.wOut(s.r, met), 1), it.off ? 'no' : 'yes'].map(csvCell).join(',')); });
+  download('axle-plan-' + today() + '.csv', lines.join('\r\n'), 'text/csv');
+  trackEver('csv-export');
+});
+$('btnPrint').addEventListener('click', function(){
+  var p = cur(), v = p.veh, T = AX.totals(v, p.items), met = MET();
+  var row = function(n, l, r){ return '<tr><td>' + n + '</td><td>' + (isFinite(l) ? showW(l) : '–') + '</td><td>' + (r > 0 ? showW(r) : '–') + '</td><td>' + (r > 0 && isFinite(l) ? AX.pct(l, r) + '%' : '') + '</td><td><span class="blank"></span></td></tr>'; };
+  var h = ['<h1>Axle Plan · ' + esc(p.name) + '</h1>',
+    '<p>' + esc(new Date().toLocaleDateString('en-US', {month: 'long', day: 'numeric', year: 'numeric'})) + ' · ' + esc(AX.preset(v.preset).id === 'other' ? 'Wheelbase ' + fd(v.wb) : AX.preset(v.preset).name) + ' · weights in ' + uW() + '</p>',
+    '<div class="box"><b>An estimate, not a weighing.</b> Arithmetic on the numbers typed into the plan. The door-sticker ratings and the scale ticket are what count.</div>',
+    '<table><tr><th></th><th>Plan</th><th>Rating</th><th>Used</th><th>Scale says</th></tr>' + (T.baseKnown ? row('Front axle', T.f, v.gawrF) + row('Rear axle', T.r, v.gawrR) + row('Whole vehicle', T.t, v.gvwr) : '<tr><td colspan="5">Empty axle weights not entered</td></tr>') + '</table>',
+    '<p>Empty vehicle: front ' + (T.baseKnown ? showW(T.baseF) + ', rear ' + showW(T.baseR) + (T.guess ? ' (guessed from curb weight)' : ' (scale ticket)') : '–') + '.</p>',
+    '<table><tr><th>#</th><th>Item</th><th>Weight</th><th>Position (' + esc(posWords(p)) + ')</th><th>Front</th><th>Rear</th></tr>' +
+      p.items.map(function(it, i){ var w = AX.itemWeight(it), s = AX.split(w, it.x, v.wb); return '<tr><td>' + (i + 1) + '</td><td style="text-align:left">' + esc(it.name || 'Item') + (it.off ? ' (not in the load)' : '') + '</td><td>' + showW(w) + '</td><td>' + showD(posShow(p, it.x)) + '</td><td>' + (it.off ? '' : showW(s.f)) + '</td><td>' + (it.off ? '' : showW(s.r)) + '</td></tr>'; }).join('') + '</table>',
+    '<p>At a truck-stop scale: front wheels on the first platform, rear wheels on the second. Load it as the plan says (water, people, gear).</p>',
+    '<p style="font-size:9pt">samsbench.com/axle-plan</p>'];
+  $('sheet').innerHTML = h.join('');
+  if(!p.sample) trackEver('print-sheet');
+  setTimeout(function(){ window.print(); }, 50);
+});
+
+/* ---------- Pro ---------- */
+function renderPro(){
+  var pro = isPro();
+  $('proBuy').classList.toggle('hide', pro);
+  $('proState').innerHTML = pro ? '<p class="note">Pro is on in this browser. Thank you.' + (PRO.email ? ' (' + esc(PRO.email) + ')' : '') + ' On another device, unlock it there with the same email or code.</p>' : '';
+  $('freeN').textContent = FREE_ITEMS;
+}
+function proGate(why){
+  track('pro-limit');
+  try{ if($('cmpDlg').open) $('cmpDlg').close(); }catch(e){}
+  $('proMsg').innerHTML = '<p class="note">' + esc(why) + ' is part of Pro.</p>';
+  setTimeout(function(){ $('proSec').scrollIntoView({block: 'start'}); }, 50);
+}
+function sha256hex(s){
+  return crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)).then(function(buf){
+    return Array.prototype.map.call(new Uint8Array(buf), function(b){ return ('0' + b.toString(16)).slice(-2); }).join('');
+  });
+}
+var unlocking = false;
+function unlock(){
+  var v = $('proKey').value.trim(), msg = $('proMsg');
+  if(unlocking) return;
+  if(!v){ msg.innerHTML = '<span class="err">Type the email you paid with, or your code.</span>'; return; }
+  if(v.indexOf('@') < 0){
+    if(!window.crypto || !crypto.subtle){ msg.innerHTML = '<span class="err">This browser can\'t check codes. Try another browser.</span>'; return; }
+    unlocking = true; msg.textContent = 'Checking…';
+    sha256hex(v.toUpperCase().replace(/[^A-Z0-9]/g, '')).then(function(hx){ return giftAsk(hx).then(function(ok){ return {hx: hx, ok: ok}; }); }).then(function(r){
+      unlocking = false;
+      if(r.ok){ PRO = {gift: r.hx.slice(0, 12)}; lsSet(PROKEY, PRO); track('pro-gift'); track('gift-' + r.hx.slice(0, 8)); msg.textContent = ''; renderPro(); renderAll(); say('Pro unlocked. Enjoy!'); }
+      else { track('code-miss'); msg.innerHTML = '<span class="err">That code didn\'t match. Check the letters, or use the email you paid with.</span>'; }
+    }, function(){ unlocking = false; msg.innerHTML = '<span class="err">Couldn\'t check that code right now. It may be fine: wait a few minutes and try again.</span>'; });
+    return;
+  }
+  unlocking = true; msg.textContent = 'Checking…';
+  fetch(VERIFY_URL, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({app: APP_KEY, email: v})})
+    .then(function(r){ if(!r.ok) throw new Error('http ' + r.status); return r.json(); })
+    .then(function(j){
+      unlocking = false;
+      if(j && j.ok && j.valid){ PRO = {email: v.toLowerCase()}; lsSet(PROKEY, PRO); track('pro-unlocked'); msg.textContent = ''; renderPro(); renderAll(); say('Pro unlocked. Thank you!'); }
+      else if(j && j.ok){ track('pro-notfound'); msg.innerHTML = '<span class="err">No purchase found for that email. Use the email you typed at checkout. Just paid? Wait a minute and try again.</span>'; }
+      else throw new Error('bad reply');
+    }).catch(function(){ unlocking = false; msg.innerHTML = '<span class="err">Couldn\'t reach the checker right now. Check your connection, or wait a few minutes and try again.</span>'; });
+}
+$('btnBuy').addEventListener('click', function(e){
+  if(GC_CODE && !SELFTEST && !(window.goatcounter && window.goatcounter.count) && !e.ctrlKey && !e.metaKey && !e.shiftKey){   // counter not loaded yet: queue it and leave a moment later
+    var go = this.href; e.preventDefault(); track('buy-click'); setTimeout(function(){ location.href = go; }, 1500); return;
+  }
+  trackNow('buy-click');
+});
+$('btnUnlock').addEventListener('click', unlock);
+$('proKey').addEventListener('keydown', function(e){ if(e.key === 'Enter') unlock(); });
+window.addEventListener('storage', function(e){
+  if(e.key === PROKEY){ PRO = lsGet(PROKEY, {}) || {}; renderPro(); }
+  if(e.key === KEY && !DRAG){ var st = loadState(); if(st){ S = st; if(!cur() && S.plans.length) S.cur = S.plans[0].id; renderAll(); } }
+});
+
+/* ---------- backup and sharing ---------- */
+$('btnBackup').addEventListener('click', function(){ track('backup'); download('axle-plan-backup-' + today() + '.json', JSON.stringify(S), 'application/json'); });
+$('fileIn').addEventListener('change', function(){
+  var f = this.files && this.files[0]; if(!f) return;
+  var rd = new FileReader();
+  rd.onload = function(){
+    var st = null; try{ st = cleanState(JSON.parse(rd.result)); }catch(e){}
+    if(!st){ say('That file isn\'t an Axle Plan backup.'); return; }
+    var mine = st.plans.filter(function(p){ return !p.sample; });
+    if(!isPro() && (mine.length > FREE_PLANS || mine.some(function(p){ return p.items.length > FREE_ITEMS; }))){ proGate('A backup this big'); return; }
+    if(S.plans.length && !confirm('Replace the ' + S.plans.length + ' plan' + (S.plans.length > 1 ? 's' : '') + ' here with the ' + st.plans.length + ' in the backup?')) return;
+    S = st; if(!cur() && S.plans.length) S.cur = S.plans[0].id;
+    if(!save() && STORAGE_WORKS){ say('This browser is out of room for that backup.'); }
+    track('restore'); renderAll(); say('Backup loaded.');
+  };
+  rd.readAsText(f); this.value = '';
+});
+function copyText(text, okMsg){
+  function fallback(){ var ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.top = '-200px'; document.body.appendChild(ta); ta.select(); try{ document.execCommand('copy'); say(okMsg); }catch(e){ say('Copy failed. The link is ' + text); } document.body.removeChild(ta); }
+  try{ if(navigator.clipboard && window.isSecureContext){ navigator.clipboard.writeText(text).then(function(){ say(okMsg); }, fallback); } else fallback(); }catch(e){ fallback(); }
+}
+$('btnShare').addEventListener('click', function(){ copyText(shareLink(), 'Link copied. Paste it into a message or email.'); track('share-copy'); });
+
+/* ---------- start ---------- */
+function renderAll(){
+  var p = cur();
+  if(!p && S.plans.length){ S.cur = S.plans[0].id; p = cur(); }
+  $('app').classList.toggle('hide', !p);
+  units();
+  if(!p) return;
+  renderBar(); renderVeh(); renderItems(); renderCalc(); renderPro();
+}
+if(!STORAGE_WORKS) setSaveOk(false);
+fillPresets(); renderChips(); renderAll(); renderPro();
+window.addEventListener('resize', function(){ if(cur()) renderDraw(); });
+try{ window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function(){ if(cur()) renderCalc(); }); }catch(e){}
+window.addEventListener('afterprint', function(){ $('sheet').innerHTML = ''; });
+/* pro-view only once someone is really here */
+try{ var seenPro = false, proIn = false;
+  var proSeen = function(){ if(proIn && HUMAN && !seenPro && !isPro()){ seenPro = true; track('pro-view'); } };
+  new IntersectionObserver(function(es){ es.forEach(function(x){ proIn = x.isIntersecting; proSeen(); }); }).observe($('proSec'));
+  onHuman.push(function(){ setTimeout(proSeen, 0); });
+}catch(e){}
+if(/iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) $('iosNote').classList.remove('hide');
+if(GC_CODE){ var gs = document.createElement('script'); gs.async = true; gs.src = '//gc.zgo.at/count.js'; gs.setAttribute('data-goatcounter', 'https://' + GC_CODE + '.goatcounter.com/count'); if(SELFTEST) gs.setAttribute('data-goatcounter-settings', '{"no_onload": true}'); document.head.appendChild(gs); }
+(function(){
+  var q = new URLSearchParams(location.search);
+  var via = (q.get('via') || '').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 20), af = (q.get('a') || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40);
+  if(VIA_EV) fireVia();
+  if(af) track('aff-' + af);
+  if(q.get('bought') === '1'){ track('bought-return'); if(!isPro()) setTimeout(function(){ $('proSec').scrollIntoView(); $('proKey').focus(); $('proMsg').innerHTML = '<p class="note">Thanks for buying. Type the email you paid with and press Unlock Pro.</p>'; }, 400); }
+  if(via.indexOf('selftest') === 0 && q.get('fire') === 'all') ALL_EVENTS.forEach(function(n){ track(n); });   // live check only
+})();
+/* ---------- paid pass-on links (11-30; the same block as the other tools) ---------- */
+(function(P, OWN, RE, HOME, PRICE){
+  var K = P + '.paid', MINE = P + '.pown', D60 = 60 * 864e5, tier = PRICE.replace('$', ''), m = null, now = null, table = null;
+  function get(k){ var s = null; try{ s = localStorage.getItem(k); return JSON.parse(s); }catch(e){ return s; } }
+  function set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+  function mine(x){ return [].concat(get(OWN), get(MINE)).indexOf(x) >= 0; }
+  function src(){ var r = now || get(K); return r && Date.now() - r.t < D60 && !mine(r.v) ? r.v : ''; }
+  function aff(){ var s = get(P + '.aff'); return s && (typeof s !== 'object' || (s.a && Date.now() - s.t < D60)); }
+  try{ m = RE.exec((new URLSearchParams(location.search).get('via') || '').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 20)); }catch(e){}
+  if(m && m[2]){ if(!mine(m[1])) set(K, now = {v: m[1], t: Date.now()}); }
+  else if(m){
+    if(!mine(m[1])) set(MINE, [m[1]].concat(get(MINE) || []).slice(0, 20));
+    try{ if((get(K) || {}).v === m[1]) localStorage.removeItem(K); }catch(e){}
+  }
+  if(src()) try{
+    var ac = new AbortController(); setTimeout(function(){ ac.abort(); }, 3000);
+    fetch('https://samsbench.com/data/paid.json', {signal: ac.signal}).then(function(r){ return r.ok ? r.json() : null; }).then(function(j){ table = j; }).catch(function(){});
+  }catch(e){}
+  function swap(e){ try{
+    var a = e.button !== 2 && e.target.closest('a'), x = src(), r, was;
+    if(!a || a.href !== HOME || !x || !table || aff() || !(r = table[x][tier]) || Number(String(r.price).replace('$', '')) !== Number(tier)) return;
+    if(typeof r.url !== 'string' || !/^https:\/\/whop\.com\/checkout\/ch_[A-Za-z0-9]+\/?$/.test(r.url)) return;
+    was = a.getAttribute('href'); a.href = r.url;
+    setTimeout(function(){ if(a.href === r.url) a.setAttribute('href', was); }, 0);
+  }catch(err){} }
+  ['click', 'auxclick'].forEach(function(t){ document.addEventListener(t, swap, true); });
+})('ap', 'ap.vias', /^(ap[a-z0-9]{3}|apb\d{4})(-s)?$/, CHECKOUT_HOME, PRICE);
+window.APS = {events: ALL_EVENTS, funnel: FUNNEL_EV, state: function(){ return S; }, pending: function(){ return QUEUE.length + (SENDING ? 1 : 0); }, queue: QUEUE, shareLink: shareLink, src: SRC, sel: function(){ return SEL; }};   // for tests
+})();
+</script>
+</body>
+</html>
