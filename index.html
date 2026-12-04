@@ -87,10 +87,11 @@ label.opt{display:inline-flex;gap:6px;align-items:center;min-height:36px;margin-
 fieldset{border:0;padding:0;margin:12px 0 0}
 legend{font-weight:700;padding:0;margin:0 0 4px}
 
-.work{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(300px,1fr);gap:20px;align-items:start}
+.work{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(300px,1fr);grid-template-areas:"draw tick" "list tick";gap:20px;align-items:start}
+.work .wdraw{grid-area:draw} .work .wtick{grid-area:tick;align-self:stretch} .work .wlist{grid-area:list}
 .drawing{background:var(--card);border:1.5px solid var(--line);border-radius:var(--r);padding:10px 10px 6px}
 .drawing svg{display:block;width:100%;height:auto;touch-action:pan-y;user-select:none;-webkit-user-select:none}
-.mk{cursor:grab}
+.mk{cursor:grab;touch-action:none}
 .mk.drag{cursor:grabbing}
 .legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;margin:6px 4px 2px}
 .sw{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:5px;border:1px solid var(--ink)}
@@ -131,6 +132,8 @@ legend{font-weight:700;padding:0;margin:0 0 4px}
 .it .r1,.it .r2{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
 .it .nmi{flex:1 1 180px;font-weight:700}
 .it .eff{font-family:var(--mono);font-size:14px}
+.it .del{margin-left:auto;border:1.5px solid var(--rule);background:transparent;border-radius:7px;min-width:38px;min-height:38px;cursor:pointer;font-size:16px}
+.it .r1 .lbl input.num,.it .r2 .lbl input.num{width:86px}
 .it .lbl{font-size:14px}
 .it .tw{font-family:var(--mono);font-size:14px}
 .more{margin:12px 0 0}
@@ -170,14 +173,14 @@ dialog::backdrop{background:rgba(20,16,10,.55)}
   .hero svg.art{max-width:380px}
   .planbar .pn{font-size:21px}
   .est b{font-size:20px}
-  .work{grid-template-columns:minmax(0,1fr)}
+  .work{grid-template-columns:minmax(0,1fr);grid-template-areas:"draw" "tick" "list"}
   .ticket{position:static;box-shadow:4px 4px 0 var(--ink)}
   .mini{display:flex}
   .sticker{grid-template-columns:1fr}
 }
 @media print{
   body{background:#fff;color:#000}
-  body>*:not(#sheet){display:none!important}
+  body.printing>*:not(#sheet){display:none!important}
   #sheet{display:block;font:12pt/1.4 var(--body);color:#000}
   #sheet h1{font:800 26pt/1 var(--disp);margin:0 0 6pt;max-width:none}
   #sheet table{border-collapse:collapse;width:100%;margin:8pt 0}
@@ -236,15 +239,16 @@ dialog::backdrop{background:rgba(20,16,10,.55)}
 
   <div class="step"><i>1</i><h2>Your vehicle</h2></div>
   <div class="panel" id="vehPanel">
+    <p class="samplebar hide" id="vehLock" style="margin:0 0 12px">The sample's vehicle numbers are fixed. Your own vehicle goes in your own plan: <button type="button" class="btn small" id="vehLockMine">Start my own plan</button></p>
     <div class="vgrid">
       <label class="fld"><span>Vehicle</span><select id="vPreset"></select></label>
       <label class="fld"><span>Wheelbase</span><span class="in"><input class="num" data-k="wb" data-t="d" inputmode="decimal"><span class="unit" data-u="d"></span></span><small>Centre of the front wheel to centre of the rear wheel.</small></label>
     </div>
     <div class="sticker">
-      <label class="fld"><span>GVWR (whole vehicle)</span><span class="in"><input class="num" data-k="gvwr" data-t="w" inputmode="decimal"><span class="unit" data-u="w"></span></span></label>
-      <label class="fld"><span>Front GAWR (front axle)</span><span class="in"><input class="num" data-k="gawrF" data-t="w" inputmode="decimal"><span class="unit" data-u="w"></span></span></label>
-      <label class="fld"><span>Rear GAWR (rear axle)</span><span class="in"><input class="num" data-k="gawrR" data-t="w" inputmode="decimal"><span class="unit" data-u="w"></span></span></label>
-      <small style="grid-column:1/-1">Copy these from the sticker in the driver's door frame (US: "Tire and Loading" / certification label; Australia and UK: the compliance or VIN plate). They differ by model year and trim, so this page never fills them in for you.</small>
+      <label class="fld"><span>GVWR / GVM (whole vehicle)</span><span class="in"><input class="num" data-k="gvwr" data-t="w" inputmode="decimal"><span class="unit" data-u="w"></span></span></label>
+      <label class="fld"><span>Front axle rating (GAWR)</span><span class="in"><input class="num" data-k="gawrF" data-t="w" inputmode="decimal"><span class="unit" data-u="w"></span></span></label>
+      <label class="fld"><span>Rear axle rating (GAWR)</span><span class="in"><input class="num" data-k="gawrR" data-t="w" inputmode="decimal"><span class="unit" data-u="w"></span></span></label>
+      <small style="grid-column:1/-1">Copy them from your vehicle, never from a brochure: they differ by model year and trim, so this page never fills them in. US and Canada: the certification label on the driver's door pillar (not the Tire and Loading placard). Australia: the compliance or GVM plate, including a GVM upgrade plate. UK and EU: on the plate the axle lines start "1-" (front) and "2-" (rear); the line above them may be the train weight, not the vehicle. If the plate has no axle ratings, use the owner's manual or the GVM upgrade certificate.</small>
     </div>
     <fieldset>
       <legend>Empty vehicle, as it stands today</legend>
@@ -254,11 +258,13 @@ dialog::backdrop{background:rgba(20,16,10,.55)}
     <div class="vgrid" id="baseScale">
       <label class="fld"><span>Front axle, empty</span><span class="in"><input class="num" data-k="emptyF" data-t="w" inputmode="decimal"><span class="unit" data-u="w"></span></span></label>
       <label class="fld"><span>Rear axle, empty</span><span class="in"><input class="num" data-k="emptyR" data-t="w" inputmode="decimal"><span class="unit" data-u="w"></span></span></label>
-      <small style="grid-column:1/-1">At a truck-stop scale with separate platforms, stop with the front wheels on the first platform and the rear wheels on the second. The ticket lists each axle.</small>
+      <label class="fld"><span>Who was in it on the scale?</span><select id="vAboard"><option value="">(choose)</option><option value="none">Nobody: I got out</option><option value="driver">The driver</option><option value="two">Driver and a passenger</option></select><small>People already on the ticket must not be added again as items.</small></label>
+      <small style="grid-column:1/-1">Truck-stop scale with separate platforms: front wheels on the first platform, rear wheels on the second; the ticket lists each axle. Single-platform weighbridge: weigh the whole vehicle, then drive forward until only the rear wheels are on; front = total − rear. Weighed with less than a full tank? Add a Fuel item for what you'll carry on top.</small>
     </div>
     <div class="vgrid hide" id="baseGuess">
-      <label class="fld"><span>Curb weight</span><span class="in"><input class="num" data-k="curb" data-t="w" inputmode="decimal"><span class="unit" data-u="w"></span></span></label>
-      <label class="fld"><span>Share on the front axle, empty</span><span class="in"><input class="num" data-k="frontPct" data-t="p" inputmode="decimal" style="width:80px"><span class="unit">%</span></span><small>A placeholder. Empty vans usually sit heavier at the front, but yours could differ by hundreds of pounds per axle. A scale ticket replaces this guess.</small></label>
+      <label class="fld"><span>Curb / kerb weight or tare</span><span class="in"><input class="num" data-k="curb" data-t="w" inputmode="decimal"><span class="unit" data-u="w"></span></span></label>
+      <label class="fld"><span>That number includes</span><select id="vCurbKind"><option value="">(choose)</option><option value="us">US curb weight: full fuel, no driver</option><option value="eu">UK/EU kerb weight: 90% fuel and a 75 kg driver</option><option value="au">Australian tare: 10 L of fuel, no people</option></select></label>
+      <label class="fld"><span>Share on the front axle, empty</span><span class="in"><input class="num" data-k="frontPct" data-t="p" inputmode="decimal" style="width:80px"><span class="unit">%</span></span><small>A placeholder, not data for your vehicle: the real split can be hundreds of pounds per axle away from it, so warnings start at 80% instead of 90%. One scale ticket of the empty vehicle replaces this guess.</small></label>
     </div>
     <details class="more">
       <summary>More: measuring from the rear axle, side-to-side balance, the outline</summary>
@@ -274,18 +280,20 @@ dialog::backdrop{background:rgba(20,16,10,.55)}
 
   <div class="step" style="margin-top:26px"><i>2</i><h2>Where everything sits</h2></div>
   <div class="work">
-    <div>
+    <div class="wdraw">
       <div class="drawing">
         <svg id="draw" viewBox="0 0 300 150" aria-label="Top view of the vehicle. Front is on the left. Drag a numbered item to move it."></svg>
         <div class="legend" id="legend"></div>
       </div>
       <div class="sel hide" id="selBox" aria-live="polite"></div>
-      <h3 style="margin:18px 0 0">Add what you'll carry</h3>
+    </div>
+    <div class="wlist">
+      <h3 style="margin:0">Add what you'll carry</h3>
       <div class="chips" id="chips"></div>
       <div class="items" id="items"></div>
       <div class="row" style="margin-top:10px"><button type="button" class="btn small" id="addItem">Add an item</button><span id="itemCount"></span></div>
     </div>
-    <div>
+    <div class="wtick">
       <div class="ticket" id="ticket" aria-live="polite"></div>
     </div>
   </div>
@@ -358,6 +366,8 @@ var NEAR = 0.9;            // at or above 90% of a rating: "close, weigh it"
 var MAX_ITEMS = 400, MAX_W = 40000, MAX_X = 1200;
 
 /* fluids: pounds per US gallon (kg per litre = lb/gal / 8.3454) */
+var LIMITS = {wb: 600, foh: 300, roh: 400, width: 200, track: 200, gvwr: 80000, gawrF: 40000, gawrR: 60000, emptyF: 40000, emptyR: 40000, curb: 80000};   // the same caps as cleanVeh
+function hasFluid(k){ return Object.prototype.hasOwnProperty.call(FLUIDS, k); }   // r1 code N7: "constructor" is not a fluid
 var FLUIDS = {water: {name: 'Water', lbgal: 8.34}, diesel: {name: 'Diesel', lbgal: 7.1}, gasoline: {name: 'Gasoline / petrol', lbgal: 6.1}};
 
 /* Wheelbase is the only number taken from a preset; it is well published for these vans. The outline (overhangs, width) is
@@ -365,11 +375,14 @@ var FLUIDS = {water: {name: 'Water', lbgal: 8.34}, diesel: {name: 'Diesel', lbga
 var PRESETS = [
   {id: 'sprinter144', name: 'Mercedes Sprinter, 144" wheelbase', wb: 144, foh: 38, roh: 51, width: 80},
   {id: 'sprinter170', name: 'Mercedes Sprinter, 170" wheelbase', wb: 170, foh: 38, roh: 66, width: 80},
+  {id: 'sprinter170x', name: 'Mercedes Sprinter, 170" extended', wb: 170, foh: 38, roh: 82, width: 80},
   {id: 'promaster118', name: 'Ram ProMaster, 118" wheelbase', wb: 118, foh: 40, roh: 36, width: 82},
   {id: 'promaster136', name: 'Ram ProMaster, 136" wheelbase', wb: 136, foh: 40, roh: 37, width: 82},
   {id: 'promaster159', name: 'Ram ProMaster, 159" wheelbase', wb: 159, foh: 40, roh: 38, width: 82},
+  {id: 'promaster159x', name: 'Ram ProMaster, 159" extended', wb: 159, foh: 40, roh: 52, width: 82},
   {id: 'transit130', name: 'Ford Transit, 130" wheelbase', wb: 130, foh: 37, roh: 53, width: 81},
   {id: 'transit148', name: 'Ford Transit, 148" wheelbase', wb: 148, foh: 37, roh: 51, width: 81},
+  {id: 'transit148x', name: 'Ford Transit, 148" extended (EL)', wb: 148, foh: 37, roh: 79, width: 81},
   {id: 'other', name: 'Other van, pickup or 4WD (type the wheelbase)', wb: 0, foh: 0, roh: 0, width: 76}
 ];
 function preset(id){ for(var i = 0; i < PRESETS.length; i++) if(PRESETS[i].id === id) return PRESETS[i]; return PRESETS[PRESETS.length - 1]; }
@@ -397,7 +410,7 @@ function vOut(gal, metric){ return metric ? gal * L_PER_GAL : gal; }
 
 function itemWeight(it){
   if(!it) return 0;
-  if(it.kind === 'tank'){ var f = FLUIDS[it.fluid] || FLUIDS.water; return Math.max(0, fin(it.cap, 0)) * f.lbgal * clamp(fin(it.fill, 1), 0, 1) + Math.max(0, fin(it.tare, 0)); }
+  if(it.kind === 'tank'){ var f = hasFluid(it.fluid) ? FLUIDS[it.fluid] : FLUIDS.water; return Math.max(0, fin(it.cap, 0)) * f.lbgal * clamp(fin(it.fill, 1), 0, 1) + Math.max(0, fin(it.tare, 0)); }
   return Math.max(0, fin(it.w, 0));
 }
 /* a weight w at x inches behind the front axle (negative = ahead of it, more than wb = behind the rear axle).
@@ -405,11 +418,12 @@ function itemWeight(it){
    weight behind the rear axle lifts the front (its front share is negative). */
 function split(w, x, wb){ if(!(wb > 0)) return {f: NaN, r: NaN}; var r = w * x / wb; return {f: w - r, r: r}; }
 
-function status(load, rating){
+function status(load, rating, near){
   if(!(rating > 0) || !isFinite(load)) return 'none';
   var u = load / rating;
-  return u > 1 + 1e-9 ? 'over' : u >= NEAR - 0.005 ? 'close' : 'ok';   // 89.5% shows as 90%, so it is called close too
+  return u > 1 + 1e-9 ? 'over' : u >= (near || NEAR) - 0.005 ? 'close' : 'ok';   // 89.5% shows as 90%, so it is called close too
 }
+var NEAR_GUESS = 0.8;   // empty weights guessed from curb weight can be hundreds of lb off per axle (r1 S5): warn from 80%
 function vehOk(v){ return !!(v && v.wb > 0); }
 function baseOf(v){   // empty-vehicle axle weights, from a scale ticket or guessed from curb weight × front share
   if(!v) return {f: NaN, r: NaN, known: false};
@@ -428,14 +442,15 @@ function totals(v, items, skip){
     if(s.r < 0) ahead += -s.r;           // lifted off the rear by weight ahead of the front axle
     if(s.f < 0) behind += -s.f;          // lifted off the front by weight behind the rear axle
   });
-  var f = b.f + addF, r = b.r + addR, t = f + r, tr = fin(v && v.track, 0);
+  var f = b.f + addF, r = b.r + addR, t = f + r, tr = fin(v && v.track, 0), near = b.guess ? NEAR_GUESS : NEAR;
   return {
     ok: wb > 0, baseKnown: b.known, guess: !!b.guess, baseF: b.f, baseR: b.r,
     addF: addF, addR: addR, addT: addT, n: n, f: f, r: r, t: t,
     frontShare: t > 0 ? f / t : NaN, liftFront: behind, liftRear: ahead,
     sideY: addT > 0 ? mY / addT : 0,                          // where the added weight sits, + = left of centre
     sideDiff: tr > 0 ? 2 * mY / tr : NaN,                     // left wheels minus right wheels, from the added weight only
-    sF: status(f, v && v.gawrF), sR: status(r, v && v.gawrR), sT: status(t, v && v.gvwr)
+    near: near, frontLight: b.known && addT > 0 && f < b.f - Math.max(50, b.f * 0.02),   // the steering axle carries clearly less than empty (r1 M5; r2 S5: not for a spare wheel)
+    sF: status(f, v && v.gawrF, near), sR: status(r, v && v.gawrR, near), sT: status(t, v && v.gvwr, near)
   };
 }
 function worst(T){ var o = {none: 0, ok: 1, close: 2, over: 3}, w = 'none'; [T.sF, T.sR, T.sT].forEach(function(s){ if(o[s] > o[w]) w = s; }); return w; }
@@ -458,9 +473,12 @@ function band(v, items, i, cap){
 /* moving item weight w by d inches rearward moves w·d/wb from the front axle to the rear */
 function moveEffect(w, d, wb){ return wb > 0 ? w * d / wb : NaN; }
 /* scale says (F, R); the plan says (f, r). The difference behaves like one weight dW at dX behind the front axle. */
-function residual(plan, scale, wb){
+function residual(plan, scale, wb, lo, hi){
   var dF = scale.f - plan.f, dR = scale.r - plan.r, dW = dF + dR;
-  return {dF: dF, dR: dR, dW: dW, x: Math.abs(dW) > 1e-6 && wb > 0 ? dR * wb / dW : NaN};
+  var x = Math.abs(dW) > 1e-6 && wb > 0 ? dR * wb / dW : NaN;
+  // a small total with a big split difference puts x far off the vehicle: that is items in the wrong place, not a missing one
+  var onBody = isFinite(x) && (lo == null || x >= lo) && (hi == null || x <= hi);
+  return {dF: dF, dR: dR, dW: dW, x: x, onBody: onBody};
 }
 
 /* ---------- cleaning what comes back from storage or a backup file ---------- */
@@ -471,17 +489,21 @@ function cleanItem(it){
   var o = {id: /^[a-z0-9]{3,40}$/.test(it.id) ? it.id : 'i' + Math.random().toString(36).slice(2, 10),
            name: str(it.name, 60), kind: it.kind === 'tank' ? 'tank' : 'item',
            x: clamp(fin(it.x, 0), -MAX_X, MAX_X), y: clamp(fin(it.y, 0), -200, 200), off: !!it.off};
-  if(o.kind === 'tank'){ o.cap = pos(it.cap, 2000); o.fluid = FLUIDS[it.fluid] ? it.fluid : 'water'; o.fill = clamp(fin(it.fill, 1), 0, 1); o.tare = pos(it.tare, 2000); }
+  if(it.person) o.person = true;   // added from the Driver / Passenger buttons (r2 S2)
+  if(o.kind === 'tank'){ o.cap = pos(it.cap, 2000); o.fluid = hasFluid(it.fluid) ? it.fluid : 'water'; o.fill = clamp(fin(it.fill, 1), 0, 1); o.tare = pos(it.tare, 2000); }
   else o.w = pos(it.w, MAX_W);
   return o;
 }
 function cleanVeh(v){
   v = v && typeof v === 'object' ? v : {};
   var p = preset(v.preset);
-  return {preset: p.id, wb: pos(v.wb, 600) || p.wb, foh: pos(v.foh, 300) || p.foh || 0, roh: pos(v.roh, 400) || p.roh || 0, width: pos(v.width, 200) || p.width || 76,
-          track: pos(v.track, 200), gvwr: pos(v.gvwr, 80000), gawrF: pos(v.gawrF, 40000), gawrR: pos(v.gawrR, 60000),
-          base: v.base === 'scale' ? 'scale' : 'guess', emptyF: pos(v.emptyF, 40000), emptyR: pos(v.emptyR, 40000),
-          curb: pos(v.curb, 80000), frontPct: clamp(fin(v.frontPct, 60), 1, 99), ref: v.ref === 'rear' ? 'rear' : 'front'};
+  var L = LIMITS;
+  return {preset: p.id, wb: pos(v.wb, L.wb) || p.wb, foh: pos(v.foh, L.foh) || p.foh || 0, roh: pos(v.roh, L.roh) || p.roh || 0, width: pos(v.width, L.width) || p.width || 76,
+          track: pos(v.track, L.track), gvwr: pos(v.gvwr, L.gvwr), gawrF: pos(v.gawrF, L.gawrF), gawrR: pos(v.gawrR, L.gawrR),
+          base: v.base === 'scale' ? 'scale' : 'guess', emptyF: pos(v.emptyF, L.emptyF), emptyR: pos(v.emptyR, L.emptyR),
+          curb: pos(v.curb, L.curb), frontPct: clamp(fin(v.frontPct, 60), 1, 99), ref: v.ref === 'rear' ? 'rear' : 'front',
+          aboard: ['none', 'driver', 'two'].indexOf(v.aboard) >= 0 ? v.aboard : '',             // who sat in it on the empty ticket (r1 M2)
+          curbKind: ['us', 'eu', 'au'].indexOf(v.curbKind) >= 0 ? v.curbKind : ''};             // what the curb / kerb / tare number includes
 }
 function cleanPlan(p){
   if(!p || typeof p !== 'object') return null;
@@ -501,7 +523,7 @@ function isOwn(p){ return !!(p && !p.sample && (p.veh.gvwr > 0 || p.veh.gawrF > 
 function pct(load, rating){ var u = load / rating * 100, r = Math.round(u); if(u > 100 && r <= 100) r = 101; return r; }
 function fmt(x, dp){ if(!isFinite(x)) return '–'; return (+x).toLocaleString('en-US', {minimumFractionDigits: dp || 0, maximumFractionDigits: dp || 0}); }
 
-return {LB_PER_KG: LB_PER_KG, MM_PER_IN: MM_PER_IN, L_PER_GAL: L_PER_GAL, NEAR: NEAR, MAX_ITEMS: MAX_ITEMS, FLUIDS: FLUIDS, PRESETS: PRESETS,
+return {LIMITS: LIMITS, NEAR_GUESS: NEAR_GUESS, LB_PER_KG: LB_PER_KG, MM_PER_IN: MM_PER_IN, L_PER_GAL: L_PER_GAL, NEAR: NEAR, MAX_ITEMS: MAX_ITEMS, FLUIDS: FLUIDS, PRESETS: PRESETS,
         preset: preset, num: num, clamp: clamp, wIn: wIn, wOut: wOut, dIn: dIn, dOut: dOut, vIn: vIn, vOut: vOut,
         itemWeight: itemWeight, split: split, status: status, vehOk: vehOk, baseOf: baseOf, totals: totals, worst: worst, band: band,
         moveEffect: moveEffect, residual: residual, pct: pct, cleanItem: cleanItem, cleanVeh: cleanVeh, cleanPlan: cleanPlan, isOwn: isOwn, fmt: fmt};
@@ -554,20 +576,20 @@ function fireVia(){
   if(shareOnce){ try{ var sv = JSON.parse(localStorage.getItem('ap.sv') || '[]'); if(Array.isArray(sv) && sv.indexOf(VIA_EV) >= 0) return; }catch(e){} }
   function go(){
     if(done) return; done = true; clearInterval(tick);
-    ['pointerdown', 'keydown', 'scroll', 'touchstart'].forEach(function(t){ window.removeEventListener(t, go, true); });
+    ['pointerdown', 'keydown', 'wheel', 'touchmove', 'touchstart'].forEach(function(t){ window.removeEventListener(t, go, true); });
     if(shareOnce){ try{ var a = JSON.parse(localStorage.getItem('ap.sv') || '[]'); if(!Array.isArray(a)) a = []; a.push(VIA_EV); localStorage.setItem('ap.sv', JSON.stringify(a.slice(-20))); }catch(e){} }
     track('via-' + VIA_EV);
   }
-  ['pointerdown', 'keydown', 'scroll', 'touchstart'].forEach(function(t){ window.addEventListener(t, go, {capture: true, passive: true}); });
+  ['pointerdown', 'keydown', 'wheel', 'touchmove', 'touchstart'].forEach(function(t){ window.addEventListener(t, go, {capture: true, passive: true}); });   // r1 code M3: not 'scroll' (anchors and scripts scroll too)
   tick = setInterval(function(){ if(document.visibilityState === 'visible' && ++shown >= 8) go(); }, 1000);
 }
 function shareLink(){ var own = ownCodes(); return SITE + '?via=' + (own.length ? own[own.length - 1] + '-s' : 'share'); }
 /* funnel: tool-start → vehicle-set (sticker ratings typed) → items-5 → full-check (ratings + empty weights + 5 items: a real answer for their vehicle)
    → drag-move / near-limit / over-limit → print-sheet / scale-check → resumed (came back another day and changed it) → buy */
-var FUNNEL_EV = {'tool-start':1, 'vehicle-set':1, 'items-5':1, 'full-check':1, 'drag-move':1, 'near-limit':1, 'over-limit':1, 'print-sheet':1, 'scale-check':1, 'resumed':1,
+var FUNNEL_EV = {'sample-open':1, 'sample-drag':1, 'tool-start':1, 'vehicle-set':1, 'items-5':1, 'full-check':1, 'drag-move':1, 'near-limit':1, 'over-limit':1, 'print-sheet':1, 'scale-check':1, 'resumed':1,
                  'pro-view':1, 'pro-limit':1, 'buy-click':1, 'bought-return':1, 'pro-unlocked':1, 'pro-gift':1, 'share-copy':1};
 var ALL_EVENTS = ['tool-start','sample-open','sample-drag','vehicle-set','base-scale','base-guess','item-own','items-5','full-check','drag-move','band-seen','nudge',
-                  'near-limit','over-limit','scale-check','print-sheet','resumed','units-metric','ref-rear','plan-copy','compare-view','csv-export',
+                  'near-limit','over-limit','front-light','scale-check','sample-edit','buy-click-again','print-sheet','resumed','units-metric','ref-rear','plan-copy','compare-view','csv-export',
                   'pro-view','pro-limit','buy-click','bought-return','pro-unlocked','pro-notfound','pro-gift','code-miss','share-copy','backup','restore'];
 var ONCE = {}, QUEUE = [], SENDING = false, GC_READY = 0, WAITS = 0;
 /* one hit every 700 ms, the first 1.5 s after count.js loads: GoatCounter drops hits above ~4/s per visitor (bizz-handbell 11-24).
@@ -592,7 +614,31 @@ function drain(){
 function trackOnce(name){ if(ONCE[name]) return; ONCE[name] = 1; track(name); }
 /* once per browser, ever: these count people, not visits */
 var EVER = (function(){ try{ var o = JSON.parse(localStorage.getItem('ap.ever') || '{}'); return o && typeof o === 'object' ? o : {}; }catch(e){ return {}; } })();
-function trackEver(name){ if(SELFTEST){ trackOnce(name); return; } if(EVER[name] || ONCE[name]) return; ONCE[name] = 1; EVER[name] = 1; try{ localStorage.setItem('ap.ever', JSON.stringify(EVER)); }catch(e){} track(name); }
+function trackEver(name){
+  if(SELFTEST){ trackOnce(name); return; }
+  if(ONCE[name]) return;
+  try{ var o = JSON.parse(localStorage.getItem('ap.ever') || '{}'); if(o && typeof o === 'object') Object.keys(o).forEach(function(k){ EVER[k] = 1; }); }catch(e){}   // r1 code M1: another tab may have counted it
+  if(EVER[name]) return;
+  ONCE[name] = 1; EVER[name] = 1; try{ localStorage.setItem('ap.ever', JSON.stringify(EVER)); }catch(e){}
+  track(name);
+}
+/* r1 code S1: hits still waiting when the page goes away (closed, or off to checkout) are kept and sent on the next visit */
+var Q_T = 0;   // when the oldest hit in a saved queue was made (r2 N2: a re-saved queue keeps its first time)
+window.addEventListener('pagehide', function(){
+  try{
+    if(!QUEUE.length || SELFTEST || !GC_CODE) return;
+    if(window.goatcounter && window.goatcounter.count && !SENDING){ QUEUE.splice(0, 2).forEach(function(n){ try{ window.goatcounter.count({path: n, title: n, event: true}); }catch(e){} }); }   // r2 N3: 2, not 3
+    var rest = QUEUE.splice(0);   // r2 M1: moved out, so a page coming back from the back-forward cache doesn't send them again
+    if(rest.length) localStorage.setItem('ap.q', JSON.stringify({t: Q_T || Date.now(), q: rest.slice(0, 40)}));
+  }catch(e){}
+});
+function takeSaved(){
+  try{ var o = JSON.parse(localStorage.getItem('ap.q') || 'null'); localStorage.removeItem('ap.q');
+    if(o && Array.isArray(o.q) && Date.now() - o.t < 864e5 && GC_CODE && !SELFTEST){ Q_T = o.t; o.q.forEach(function(n){ if(typeof n === 'string' && /^[a-z0-9.-]{1,60}$/.test(n)) QUEUE.push(n); }); drain(); }   // r2 S9: drained right away
+  }catch(e){}
+}
+takeSaved();
+window.addEventListener('pageshow', function(e){ if(e.persisted) takeSaved(); });
 /* buy-click: the page is about to leave for Whop, so it can't wait in the queue: sent at once, tagged copy first */
 function trackNow(name){
   try{
@@ -602,9 +648,9 @@ function trackNow(name){
     list.forEach(function(n){ window.goatcounter.count({path: n, title: n, event: true}); });
   }catch(e){}
 }
-/* someone is really here (a mail scanner that renders the page never presses, scrolls or touches anything) */
+/* someone is really here (a mail scanner that renders the page never presses, wheels or touches anything) */
 var HUMAN = false, onHuman = [];
-['pointerdown', 'keydown', 'scroll', 'touchstart', 'wheel'].forEach(function(t){ window.addEventListener(t, function(){ if(HUMAN) return; HUMAN = true; onHuman.splice(0).forEach(function(f){ f(); }); }, {capture: true, passive: true}); });
+['pointerdown', 'keydown', 'touchstart', 'touchmove', 'wheel'].forEach(function(t){ window.addEventListener(t, function(){ if(HUMAN) return; HUMAN = true; onHuman.splice(0).forEach(function(f){ f(); }); }, {capture: true, passive: true}); });
 
 /* ---------- state ---------- */
 function lsGet(k, d){ try{ var t = localStorage.getItem(k); return t ? JSON.parse(t) : d; }catch(e){ return d; } }
@@ -623,7 +669,7 @@ function loadState(){
   if(!raw) return null;
   try{ st = JSON.parse(raw); }catch(e){}
   var c = cleanState(st);
-  if(!c){ try{ localStorage.setItem('ap.unreadable.' + Date.now(), raw); }catch(e){} }   // never overwrite what we couldn't read without a copy
+  if(!c){ try{ if(localStorage.getItem('ap.unreadable') !== raw) localStorage.setItem('ap.unreadable', raw); }catch(e){} }   // never overwrite what we couldn't read without a copy
   return c;
 }
 var S = loadState() || {v:1, units: guessUnits(), plans: [], cur: ''};
@@ -659,15 +705,16 @@ function blankPlan(){ return AX.cleanPlan({id: newId('p'), name: 'My build', veh
 function samplePlan(){
   var it = function(name, w, x, y){ return {id: newId('i'), name: name, w: w, x: x, y: y || 0}; };
   return AX.cleanPlan({id: newId('s'), name: 'Sample van (made-up numbers)', sample: true,
-    veh: {preset: 'sprinter144', gvwr: 9000, gawrF: 4400, gawrR: 5400, base: 'scale', emptyF: 3300, emptyR: 2650, track: 68},
+    veh: {preset: 'sprinter144', gvwr: 9000, gawrF: 4400, gawrR: 5400, base: 'scale', emptyF: 3340, emptyR: 2650, track: 68, aboard: 'none'},
     items: [it('Driver', 190, 18, 18), it('Passenger', 150, 18, -18), it('Wall and ceiling panels, insulation', 260, 86, 14), it('Kitchen cabinet and sink', 160, 62, -24),
-            {id: newId('i'), name: 'Fresh water tank', kind: 'tank', cap: 25, fluid: 'water', fill: 1, x: 92, y: 24},
+            {id: newId('i'), name: 'Fresh water tank', kind: 'tank', cap: 25, fluid: 'water', fill: 1, tare: 22, x: 92, y: 24},
             it('Fridge', 60, 40, -26), it('Lithium batteries (2)', 60, 126, 26), it('Inverter, charger, wiring', 45, 110, 26),
-            it('Bed platform and mattress', 180, 160, 0), it('Garage gear under the bed', 260, 164, 0), it('Roof rack', 75, 88, -6), it('Solar panels (3)', 135, 108, -6),
+            it('Bed platform and mattress', 180, 160, -14), it('Garage gear under the bed', 260, 172, 16), it('Roof rack', 75, 88, -6), it('Solar panels (3)', 135, 108, -6),
             it('Clothes and food', 120, 66, 8), it('Bikes on a hitch rack', 130, 218, 0)]});
 }
-function openPlan(id){ S.cur = id; save(); LAST_TOUCH = (cur() || {}).touched || 0; SEL = ''; renderAll(); }
-var LAST_TOUCH = (cur() || {}).touched || 0;
+function openPlan(id){ S.cur = id; save(); SEL = ''; renderAll(); }
+/* r1 code S4: "came back" is per browser, from the last real edit of any own plan (not from switching plans, not from just pressing Start) */
+var LAST_EDIT = +lsGet('ap.lastEdit', 0) || 0;
 
 /* measurement milestones for the person's own plan (never the sample) */
 function ownEdit(){
@@ -675,8 +722,9 @@ function ownEdit(){
   p.touched = Date.now();
   if(p.sample) return;
   trackEver('tool-start');
-  if(LAST_TOUCH && Date.now() - LAST_TOUCH > 6 * 3600e3) trackEver('resumed');
-  LAST_TOUCH = Date.now();
+  var last = Math.max(LAST_EDIT, +lsGet('ap.lastEdit', 0) || 0);
+  if(last && Date.now() - last > 6 * 3600e3) trackEver('resumed');
+  LAST_EDIT = Date.now(); lsSet('ap.lastEdit', LAST_EDIT);
   milestones(p);
 }
 function weighted(p){ return p.items.filter(function(it){ return !it.off && AX.itemWeight(it) > 0; }).length; }
@@ -692,6 +740,7 @@ function milestones(p){
     var w = AX.worst(T);
     if(w === 'close' || w === 'over') trackEver('near-limit');
     if(w === 'over') trackEver('over-limit');
+    if(T.frontLight) trackEver('front-light');
   }
 }
 
@@ -702,7 +751,9 @@ function fillPresets(){
 function renderVeh(){
   var p = cur(), v = p.veh;
   $('vPreset').value = v.preset;
-  $('vRef').value = v.ref;
+  Array.prototype.forEach.call(document.querySelectorAll('#vehPanel input, #vehPanel select'), function(el){ if(el.id !== 'vRef') el.disabled = !!p.sample; });   // r1 code M4: the sample's vehicle is fixed
+  $('vehLock').classList.toggle('hide', !p.sample);
+  $('vRef').value = v.ref; $('vAboard').value = v.aboard; $('vCurbKind').value = v.curbKind;
   Array.prototype.forEach.call(document.querySelectorAll('#vehPanel input[data-k]'), function(el){
     if(el === document.activeElement) return;
     var k = el.dataset.k, t = el.dataset.t, x = v[k];
@@ -727,32 +778,64 @@ document.addEventListener('input', function(e){
   if(raw && !(n >= 0)){ el.classList.add('bad'); return; }
   el.classList.remove('bad');
   if(!raw) n = 0;
-  if(t === 'p'){ if(!raw) return; p.veh[k] = AX.clamp(n, 1, 99); }
-  else p.veh[k] = t === 'w' ? AX.wIn(n, MET()) : AX.dIn(n, MET());
+  if(p.sample){ el.value = ''; renderVeh(); return; }
+  if(t === 'p'){ if(!raw) return; if(n < 1 || n > 99){ el.classList.add('bad'); return; } p.veh[k] = n; }
+  else {
+    var val = t === 'w' ? AX.wIn(n, MET()) : AX.dIn(n, MET());
+    if(val > AX.LIMITS[k]){ el.classList.add('bad'); return; }   // r1 code S7: a typo must not hang the drawing or change on reload
+    p.veh[k] = val;
+  }
   if(k === 'wb' && p.veh.preset !== 'other' && Math.abs(p.veh.wb - AX.preset(p.veh.preset).wb) > 0.6){ p.veh.preset = 'other'; $('vPreset').value = 'other'; }
   ownEdit(); save(); renderCalc();
 });
+/* typed wheelbase / tail: rebase once the field is left, not on every key (1, 17, 170) */
+var VEH_AT_FOCUS = null;
+$('vehPanel').addEventListener('focusin', function(e){ var k = e.target.dataset && e.target.dataset.k; if(k === 'wb' || k === 'roh'){ var p = cur(); VEH_AT_FOCUS = {wb: p.veh.wb, roh: p.veh.roh}; } });
+$('vehPanel').addEventListener('change', function(e){
+  var k = e.target.dataset && e.target.dataset.k; if(!(k === 'wb' || k === 'roh') || !VEH_AT_FOCUS) return;
+  var p = cur(), old = VEH_AT_FOCUS; VEH_AT_FOCUS = null;
+  if(old.wb !== p.veh.wb || old.roh !== p.veh.roh){ rebase(p, old); save(); }
+  renderItems(); renderCalc();
+});
 $('vPreset').addEventListener('change', function(){
-  var p = cur(), pr = AX.preset(this.value);
+  var p = cur(), pr = AX.preset(this.value), old = {wb: p.veh.wb, roh: p.veh.roh};
   p.veh.preset = pr.id;
-  if(pr.wb){ p.veh.wb = pr.wb; p.veh.foh = pr.foh; p.veh.roh = pr.roh; p.veh.width = pr.width; }
+  if(pr.wb){ p.veh.wb = pr.wb; p.veh.foh = pr.foh; p.veh.roh = pr.roh; p.veh.width = pr.width; rebase(p, old); }
   ownEdit(); save(); renderVeh(); renderItems(); renderCalc();
 });
+$('vAboard').addEventListener('change', function(){ var p = cur(); p.veh.aboard = this.value; ownEdit(); save(); renderCalc(); });
+$('vCurbKind').addEventListener('change', function(){ var p = cur(); p.veh.curbKind = this.value; ownEdit(); save(); renderCalc(); });
 $('vRef').addEventListener('change', function(){ var p = cur(); p.veh.ref = this.value === 'rear' ? 'rear' : 'front'; if(p.veh.ref === 'rear' && !p.sample) trackEver('ref-rear'); ownEdit(); save(); renderItems(); renderCalc(); });
 Array.prototype.forEach.call(document.querySelectorAll('input[name=base]'), function(r){ r.addEventListener('change', function(){ var p = cur(); p.veh.base = this.value === 'scale' ? 'scale' : 'guess'; ownEdit(); save(); renderVeh(); renderCalc(); }); });
 
+/* a new wheelbase (or tail): positions typed from the rear axle keep their distance to it; things hung off the back
+   (hitch rack, spare wheel) follow the tail; positions typed from the front axle stay. Says what moved. (r1 S7, r2 M3/S6/N7) */
+function rebase(p, old){
+  var v = p.veh, dWb = v.wb - old.wb, dTail = (v.wb + v.roh) - (old.wb + old.roh), n = 0;
+  if(!(old.wb > 0) || !(v.wb > 0)) return;
+  p.items.forEach(function(it){
+    var d = it.x > old.wb + old.roh - 6 ? dTail : v.ref === 'rear' ? dWb : 0;
+    if(Math.abs(d) > 0.01){ it.x = AX.clamp(it.x + d, -1200, 1200); n++; }
+  });
+  if(n) say('Moved ' + n + ' item' + (n > 1 ? 's' : '') + ' so ' + (v.ref === 'rear' ? 'they keep their distance to the rear axle' : 'the ones hanging off the back stay at the tail') + '. Check the list.');
+}
 /* ---------- items ---------- */
 /* position shown to the person: from the front axle (+ = behind it) or from the rear axle (+ = ahead of it) */
 function posShow(p, x){ return p.veh.ref === 'rear' ? (p.veh.wb || 0) - x : x; }
 function posTake(p, n){ return p.veh.ref === 'rear' ? (p.veh.wb || 0) - n : n; }
 function posWords(p){ return p.veh.ref === 'rear' ? uD() + ' ahead of the rear axle' : uD() + ' behind the front axle'; }
+/* a distance and a direction, never a minus sign (r1 M4: iPhone number pads have no minus key, and "−74 in ahead" reads as 74 ahead) */
+function posParts(p, x){ var s = posShow(p, x); return {n: Math.abs(s), dir: p.veh.ref === 'rear' ? (s < 0 ? 'behind' : 'ahead') : (s < 0 ? 'ahead' : 'behind')}; }
+function posFrom(p, n, dir){ var s = p.veh.ref === 'rear' ? (dir === 'behind' ? -n : n) : (dir === 'ahead' ? -n : n); return posTake(p, s); }
+function dirSelect(p, dir){ var a = p.veh.ref === 'rear' ? 'the rear axle' : 'the front axle';
+  return '<select class="dir" aria-label="Which way from ' + a + '"><option value="behind"' + (dir === 'behind' ? ' selected' : '') + '>behind ' + a + '</option><option value="ahead"' + (dir === 'ahead' ? ' selected' : '') + '>ahead of ' + a + '</option></select>'; }
 function posPhrase(p, x){
   var wb = p.veh.wb || 0;
   if(p.veh.ref === 'rear'){ var a = wb - x; return Math.abs(a) < 0.5 ? 'right over the rear axle' : a > 0 ? fd(a) + ' ahead of the rear axle' : fd(a) + ' behind the rear axle'; }
   return Math.abs(x) < 0.5 ? 'right over the front axle' : x > 0 ? fd(x) + ' behind the front axle' : fd(x) + ' ahead of the front axle';
 }
 var CHIPS = [
-  {n: 'Driver', at: .13}, {n: 'Passenger', at: .13}, {n: 'Batteries', at: .75}, {n: 'Fresh water tank', tank: 1, at: .6}, {n: 'Grey water tank', tank: 1, at: .55},
+  {n: 'Driver', at: .13, person: 1}, {n: 'Passenger', at: .13, person: 1}, {n: 'Fuel (more than on the ticket)', tank: 1, fluid: 'diesel', at: .55}, {n: 'Batteries', at: .75}, {n: 'Fresh water tank', tank: 1, at: .6}, {n: 'Grey water tank', tank: 1, at: .55},
   {n: 'Fridge', at: .4}, {n: 'Bed and mattress', at: 1.1}, {n: 'Cabinets', at: .5}, {n: 'Roof rack', at: .65}, {n: 'Solar panels', at: .7},
   {n: 'Rooftop tent', at: .45}, {n: 'Drawers / storage system', at: 1.05}, {n: 'Bikes on a hitch rack', at: 'hitch'}, {n: 'Spare wheel carrier', at: 'tail'},
   {n: 'Trailer tongue weight', at: 'hitch'}, {n: 'Winch and bull bar', at: 'nose'}
@@ -765,7 +848,10 @@ function chipX(p, c){
   return Math.round(wb * c.at);
 }
 function renderChips(){ $('chips').innerHTML = CHIPS.map(function(c, i){ return '<button type="button" class="chip" data-c="' + i + '">+ ' + esc(c.n) + '</button>'; }).join(''); }
-function canAdd(p){ if(p.sample || isPro() || p.items.length < FREE_ITEMS) return true; proGate('More than ' + FREE_ITEMS + ' items in a plan'); return false; }
+function canAdd(p){
+  if(!(p.veh.wb > 0)){ say('Type the wheelbase in step 1 first: every position is measured along it.'); try{ $('vehPanel').querySelector('[data-k="wb"]').focus(); }catch(e){} return false; }   // r2 S10
+  if(p.sample){ say('The sample is for trying things out. Start your own plan to add items.'); try{ $('sampleBar').scrollIntoView({block: 'center'}); }catch(e){} return false; }   // r1 code M4
+  if(isPro() || p.items.length < FREE_ITEMS) return true; proGate('More than ' + FREE_ITEMS + ' items in a plan'); return false; }
 /* a new item goes near where it usually sits, but not on top of another one, so its number can be grabbed */
 function freeSpot(p, x){
   var W = p.veh.width || 76, ys = [0, -W / 4, W / 4, -W / 2.6, W / 2.6];
@@ -778,7 +864,7 @@ function freeSpot(p, x){
 function addItem(c){
   var p = cur(); if(!p || !canAdd(p)) return;
   var at = freeSpot(p, c ? chipX(p, c) : Math.round((p.veh.wb || 140) * .5));
-  var it = c && c.tank ? {id: newId('i'), name: c.n, kind: 'tank', cap: 0, fluid: 'water', fill: 1} : {id: newId('i'), name: c ? c.n : '', w: 0};
+  var it = c && c.tank ? {id: newId('i'), name: c.n, kind: 'tank', cap: 0, fluid: c.fluid || 'water', fill: 1} : {id: newId('i'), name: c ? c.n : '', w: 0, person: !!(c && c.person)};
   it.x = at.x; it.y = at.y;
   p.items.push(AX.cleanItem(it)); SEL = p.items[p.items.length - 1].id;
   ownEdit(); save(); renderItems(); renderCalc();
@@ -794,14 +880,15 @@ function itemRow(p, it, i){
     ? '<label class="lbl">Holds <input class="num cap" inputmode="decimal" value="' + (it.cap > 0 ? plainNum(AX.vOut(it.cap, met), 1) : '') + '" aria-label="Tank size"> ' + uV() + '</label>' +
       '<select class="fl" aria-label="What is in it">' + Object.keys(AX.FLUIDS).map(function(k){ return '<option value="' + k + '"' + (k === it.fluid ? ' selected' : '') + '>' + AX.FLUIDS[k].name + '</option>'; }).join('') + '</select>' +
       '<select class="fill" aria-label="How full">' + FILLS.map(function(f){ return '<option value="' + f[0] + '"' + (Math.abs(f[0] - it.fill) < .01 ? ' selected' : '') + '>' + f[1] + '</option>'; }).join('') + '</select>' +
+      '<label class="lbl">Tank itself <input class="num tare" inputmode="decimal" style="width:80px" value="' + (it.tare > 0 ? plainNum(AX.wOut(it.tare, met), 0) : '') + '" aria-label="Weight of the empty tank"> ' + uW() + '</label>' +
       '<span class="tw"></span>'
     : '<label class="lbl">Weight <input class="num w" inputmode="decimal" value="' + (it.w > 0 ? plainNum(AX.wOut(it.w, met), 0) : '') + '" aria-label="Weight"> ' + uW() + '</label>';
-  var side = it.y > 0.5 ? 'L' : it.y < -0.5 ? 'R' : 'C';
+  var side = it.y > 0.5 ? 'L' : it.y < -0.5 ? 'R' : 'C', pp = posParts(p, it.x);
   return '<div class="it' + (it.id === SEL ? ' cur' : '') + (it.off ? ' off' : '') + '" data-id="' + it.id + '">' +
     '<span class="no" title="Show it on the drawing">' + (i + 1) + '</span>' +
     '<div class="r1"><input class="nmi" maxlength="60" placeholder="What is it?" value="' + esc(it.name) + '" aria-label="Item name">' + wpart +
-      '<button type="button" class="btn small ghost del" aria-label="Remove ' + esc(it.name || 'this item') + '">Remove</button></div>' +
-    '<div class="r2"><label class="lbl">At <input class="num x" inputmode="decimal" value="' + plainNum(inVal(posShow(p, it.x)), 0) + '" aria-label="Position"> ' + posWords(p) + '</label>' +
+      '<button type="button" class="del" aria-label="Remove ' + esc(it.name || 'this item') + '" title="Remove">✕</button></div>' +
+    '<div class="r2"><label class="lbl">At <input class="num x" inputmode="decimal" value="' + plainNum(inVal(pp.n), 0) + '" aria-label="Distance"> ' + uD() + '</label>' + dirSelect(p, pp.dir) +
       '<label class="lbl">Side <select class="sd"><option value="C"' + (side === 'C' ? ' selected' : '') + '>Middle</option><option value="L"' + (side === 'L' ? ' selected' : '') + '>Left</option><option value="R"' + (side === 'R' ? ' selected' : '') + '>Right</option></select></label>' +
       '<label class="lbl' + (side === 'C' ? ' hide' : '') + '"><input class="num y" inputmode="decimal" style="width:80px" value="' + plainNum(inVal(Math.abs(it.y)), 0) + '" aria-label="Distance from the middle"> ' + uD() + ' from the middle</label>' +
       '<label class="opt" style="margin:0"><input type="checkbox" class="on"' + (it.off ? '' : ' checked') + '> In the load</label>' +
@@ -816,14 +903,16 @@ function rowItem(el){ var row = el.closest('.it'), p = cur(); if(!row || !p) ret
 $('items').addEventListener('input', function(e){
   var r = rowItem(e.target); if(!r) return;
   var el = e.target, it = r.it, raw = el.value.trim(), n = AX.num(raw), met = MET();
+  if(r.p.sample) trackEver('sample-edit');
   if(el.classList.contains('nmi')){ it.name = el.value.slice(0, 60); ownEdit(); save(); renderCalc(); return; }
   if(raw && !isFinite(n)){ el.classList.add('bad'); return; }
   el.classList.remove('bad');
   if(!raw) n = 0;
   if(el.classList.contains('w')){ if(n < 0){ el.classList.add('bad'); return; } it.w = Math.min(AX.wIn(n, met), 40000); }
   else if(el.classList.contains('cap')){ if(n < 0){ el.classList.add('bad'); return; } it.cap = Math.min(AX.vIn(n, met), 2000); }
-  else if(el.classList.contains('x')){ if(!raw) return; it.x = AX.clamp(posTake(r.p, AX.dIn(n, met)), -1200, 1200); }
-  else if(el.classList.contains('y')){ var s = it.y < 0 ? -1 : 1; it.y = s * AX.clamp(Math.abs(AX.dIn(n, met)), 0, 200); }
+  else if(el.classList.contains('tare')){ if(n < 0){ el.classList.add('bad'); return; } it.tare = Math.min(AX.wIn(n, met), 2000); }
+  else if(el.classList.contains('x')){ if(!raw) return; if(n < 0){ el.classList.add('bad'); return; } it.x = AX.clamp(posFrom(r.p, AX.dIn(n, met), r.row.querySelector('.dir').value), -1200, 1200); }
+  else if(el.classList.contains('y')){ var s = r.row.querySelector('.sd').value === 'R' ? -1 : 1; it.y = s * AX.clamp(Math.abs(AX.dIn(n, met)), 0, 200); }   // r1 M3: the side comes from the select, not from a y that may be 0
   else return;
   SEL = it.id; ownEdit(); save(); renderCalc();
 });
@@ -833,6 +922,7 @@ $('items').addEventListener('change', function(e){
   if(el.classList.contains('fl')) it.fluid = el.value;
   else if(el.classList.contains('fill')) it.fill = +el.value;
   else if(el.classList.contains('on')){ it.off = !el.checked; r.row.classList.toggle('off', it.off); }
+  else if(el.classList.contains('dir')){ var xn = AX.num(r.row.querySelector('.x').value); if(!(xn >= 0)) return; it.x = AX.clamp(posFrom(r.p, AX.dIn(xn, MET()), el.value), -1200, 1200); }
   else if(el.classList.contains('sd')){
     var w = (cur().veh.width || 76) / 4, mag = Math.abs(it.y) > 0.5 ? Math.abs(it.y) : w;
     it.y = el.value === 'L' ? mag : el.value === 'R' ? -mag : 0;
@@ -864,10 +954,11 @@ function geo(p){
   var xs = p.items.map(function(it){ return it.x; }), lo = Math.min(-foh, Math.min.apply(null, xs.concat([0]))) - 18, hi = Math.max(wb + roh, Math.max.apply(null, xs.concat([0]))) + 30;
   return {wb: wb, foh: foh, roh: roh, W: W, x0: lo, x1: hi, y0: -W / 2 - 24, y1: W / 2 + 46};
 }
-function markR(w){ return Math.max(6.5, Math.min(17, Math.sqrt(Math.max(w, 1)) * .9)); }
-function bandSvg(g, b, cls, fill){
+function markR(w){ w = +w || 0; return Math.max(6.5, Math.min(17, Math.sqrt(Math.max(w, 1)) * .9)); }
+function bandLimits(g, it){ var lo = -g.foh, hi = g.wb + g.roh; if(it){ lo = Math.min(lo, it.x - 10); hi = Math.max(hi, it.x + 10); } return {lo: Math.max(lo, g.x0), hi: Math.min(hi, g.x1)}; }
+function bandSvg(g, b, cls, fill, it){
   if(!b || b.empty) return '';
-  var a = Math.max(b.lo, g.x0), z = Math.min(b.hi, g.x1);
+  var L = bandLimits(g, it), a = Math.max(b.lo, L.lo), z = Math.min(b.hi, L.hi);
   if(!(z > a)) return '';
   return '<rect class="' + cls + '" fill-opacity="' + (cls === 'b1' ? .3 : .38) + '" x="' + a.toFixed(1) + '" y="' + (-g.W / 2 - 6) + '" width="' + (z - a).toFixed(1) + '" height="' + (g.W + 12) + '" fill="' + fill + '"/>';
 }
@@ -877,11 +968,11 @@ function renderDraw(){
   VB = g;
   $('draw').setAttribute('viewBox', [g.x0, g.y0, g.x1 - g.x0, g.y1 - g.y0].map(function(n){ return n.toFixed(1); }).join(' '));
   var selI = -1; p.items.forEach(function(it, i){ if(it.id === SEL) selI = i; });
-  var T = AX.totals(v, p.items), b1 = selI >= 0 && v.wb > 0 ? AX.band(v, p.items, selI, 1) : null, b9 = b1 ? AX.band(v, p.items, selI, AX.NEAR) : null;
+  var T = AX.totals(v, p.items), b1 = selI >= 0 && v.wb > 0 ? AX.band(v, p.items, selI, 1) : null, b9 = b1 ? AX.band(v, p.items, selI, T.near) : null;
   // body
   svg.push('<rect x="' + (-g.foh) + '" y="' + (-g.W / 2) + '" width="' + (g.foh + g.wb + g.roh) + '" height="' + g.W + '" rx="10" fill="' + C('--card') + '" stroke="' + C('--ink') + '" stroke-width="1.6"/>');
   svg.push('<path d="M' + (-g.foh + 14) + ' ' + (-g.W / 2 + 6) + 'v' + (g.W - 12) + '" stroke="' + C('--rule') + '" stroke-width="1.2"/>');
-  if(b1){ svg.push(bandSvg(g, b1, 'b1', C('--yel'))); svg.push(bandSvg(g, b9, 'b9', C('--green'))); }
+  if(b1){ svg.push(bandSvg(g, b1, 'b1', C('--yel'), p.items[selI])); svg.push(bandSvg(g, b9, 'b9', C('--green'), p.items[selI])); }
   // wheels and axles
   [0, g.wb].forEach(function(x){
     svg.push('<path d="M' + x + ' ' + (-g.W / 2 - 4) + 'V' + (g.W / 2 + 4) + '" stroke="' + C('--ink') + '" stroke-width="1.4" stroke-dasharray="4 3"/>');
@@ -890,6 +981,8 @@ function renderDraw(){
   svg.push('<text x="0" y="' + (g.W / 2 + 18) + '" font-size="8.5" font-weight="700" text-anchor="middle" fill="' + C('--ink') + '">FRONT AXLE</text>');
   svg.push('<text x="' + g.wb + '" y="' + (g.W / 2 + 18) + '" font-size="8.5" font-weight="700" text-anchor="middle" fill="' + C('--ink') + '">REAR AXLE</text>');
   svg.push('<text x="' + (-g.foh - 4) + '" y="' + (-g.W / 2 - 10) + '" font-size="8" font-weight="700" fill="' + C('--ink') + '">◀ FRONT</text>');
+  svg.push('<text x="' + (g.wb / 2) + '" y="' + (-g.W / 2 - 10) + '" font-size="7.5" font-weight="700" text-anchor="middle" fill="' + C('--ink') + '">RIGHT SIDE</text>');
+  svg.push('<text x="' + (g.wb / 2) + '" y="' + (g.W / 2 + 18) + '" font-size="7.5" font-weight="700" text-anchor="middle" fill="' + C('--ink') + '">LEFT SIDE</text>');
   // ruler from the chosen axle
   var step = met ? 250 / AX.MM_PER_IN : 12, ref = v.ref === 'rear' ? g.wb : 0, dir = v.ref === 'rear' ? -1 : 1, yR = g.W / 2 + 30, every = Math.max(1, Math.ceil(36 / step));
   for(var k = Math.ceil((g.x0 - ref) / step) - 1; k * step + ref <= g.x1; k++){
@@ -910,19 +1003,26 @@ function renderDraw(){
       '<text y="3" font-size="8.5" font-weight="800" text-anchor="middle" fill="' + (it.off || sel ? '#16181b' : '#ffffff') + '" pointer-events="none">' + (i + 1) + '</text></g>');
   });
   $('draw').innerHTML = svg.join('');
-  var leg = ['<span>Drag a number to move it. Front is on the left. Ruler: ' + uD() + ' from the ' + (v.ref === 'rear' ? 'rear' : 'front') + ' axle.</span>'];
-  if(b1) leg.push('<span><i class="sw" style="background:' + C('--green') + '"></i>Both axles under 90% of their rating</span><span><i class="sw" style="background:' + C('--yel') + '"></i>Under the rating, but within 10%</span>');
+  var leg = ['<span>Drag a number to move it. Seen from above: front on the left, the vehicle\'s left side at the bottom. Ruler: ' + uD() + ' from the ' + (v.ref === 'rear' ? 'rear' : 'front') + ' axle.</span>'];
+  if(b1) leg.push('<span><i class="sw" style="background:' + C('--green') + '"></i>Both axles under ' + Math.round(T.near * 100) + '% of their rating</span><span><i class="sw" style="background:' + C('--yel') + '"></i>Under the rating, but within ' + Math.round((1 - T.near) * 100) + '%</span>');
   $('legend').innerHTML = leg.join('');
   return T;
 }
 function svgPoint(e){ var s = $('draw'), m = s.getScreenCTM(); if(!m) return null; var pt = s.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; return pt.matrixTransform(m.inverse()); }
 var DRAG = null;
+/* r1 S1: on a phone a drag that starts on a number must not turn into a page scroll (the empty drawing still scrolls) */
+$('draw').addEventListener('touchstart', function(e){ if(e.target.closest && e.target.closest('.mk')) e.preventDefault(); }, {passive: false});
 $('draw').addEventListener('pointerdown', function(e){
   var g = e.target.closest('.mk'); if(!g) return;
   var p = cur(), it = null; p.items.forEach(function(x){ if(x.id === g.dataset.id) it = x; }); if(!it) return;
   var pt = svgPoint(e); if(!pt) return;
   e.preventDefault();
-  if(SEL !== it.id){ SEL = it.id; Array.prototype.forEach.call(document.querySelectorAll('.it'), function(row){ row.classList.toggle('cur', row.dataset.id === it.id); }); if(!p.sample) trackEver('band-seen'); renderCalc(); g = document.querySelector('.mk[data-id="' + it.id + '"]'); }
+  if(SEL !== it.id){   // r2 S1: only restyle here; redrawing the SVG would pull the circle out from under the finger and the touch would scroll
+    SEL = it.id; Array.prototype.forEach.call(document.querySelectorAll('.it'), function(row){ row.classList.toggle('cur', row.dataset.id === it.id); });
+    var c = g.querySelectorAll('circle')[1]; if(c){ c.setAttribute('fill', getComputedStyle(document.documentElement).getPropertyValue('--yel').trim()); c.setAttribute('stroke-width', '2.4'); }
+    var t = g.querySelector('text'); if(t) t.setAttribute('fill', '#16181b');
+    if(!p.sample) trackEver('band-seen');
+  }
   DRAG = {id: it.id, it: it, dx: pt.x - it.x, dy: pt.y - it.y, moved: false, g: g, x0: it.x, y0: it.y, pid: e.pointerId};
   try{ $('draw').setPointerCapture(e.pointerId); }catch(err){}
   g.classList.add('drag');
@@ -939,16 +1039,20 @@ $('draw').addEventListener('pointermove', function(e){
   DRAG.g.setAttribute('transform', 'translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ')');
   renderNumbers();
   var row = document.querySelector('.it[data-id="' + DRAG.id + '"]');
-  if(row){ var xi = row.querySelector('.x'); if(xi) xi.value = plainNum(inVal(posShow(cur(), x)), 0); }
+  if(row){ var pp = posParts(cur(), x), xi = row.querySelector('.x'), di = row.querySelector('.dir'); if(xi) xi.value = plainNum(inVal(pp.n), 0); if(di) di.value = pp.dir; }
 });
 function endDrag(e){
   if(!DRAG || (e && e.pointerId !== DRAG.pid)) return;
   var d = DRAG; DRAG = null;
-  if(d.moved){ var p = cur(); if(p.sample) trackEver('sample-drag'); else trackEver('drag-move'); ownEdit(); save(); renderItems(); }
-  renderCalc();
+  if(PENDING_SYNC){   // another tab saved during the drag: take its state, then put this move on top (r1 code S8)
+    PENDING_SYNC = false; var st = loadState();
+    if(st){ var mine = S.cur; S = st; if(find(mine)) S.cur = mine; var p0 = cur(); if(p0) p0.items.forEach(function(it){ if(it.id === d.id){ it.x = d.it.x; it.y = d.it.y; } }); renderItems(); }
+  }
+  if(d.moved){ var p = cur(); if(p.sample) trackEver('sample-drag'); else trackEver('drag-move'); ownEdit(); save(); }
+  renderItems(); renderCalc();
 }
 $('draw').addEventListener('pointerup', endDrag);
-$('draw').addEventListener('pointercancel', function(e){ if(DRAG && e.pointerId === DRAG.pid){ DRAG.it.x = DRAG.x0; DRAG.it.y = DRAG.y0; DRAG.moved = false; DRAG = null; renderCalc(); } });
+$('draw').addEventListener('pointercancel', function(e){ if(DRAG && e.pointerId === DRAG.pid){ DRAG.it.x = DRAG.x0; DRAG.it.y = DRAG.y0; DRAG.moved = false; DRAG = null; renderItems(); renderCalc(); if(PENDING_SYNC) syncFromStorage(); } });
 $('draw').addEventListener('keydown', function(e){
   var g = e.target.closest && e.target.closest('.mk'); if(!g) return;
   var p = cur(), it = null; p.items.forEach(function(x){ if(x.id === g.dataset.id) it = x; }); if(!it) return;
@@ -956,16 +1060,16 @@ $('draw').addEventListener('keydown', function(e){
   if(k === 'Enter' || k === ' '){ e.preventDefault(); select(it.id); return; }
   if(['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].indexOf(k) < 0) return;
   e.preventDefault();
-  if(k === 'ArrowLeft') it.x -= step; if(k === 'ArrowRight') it.x += step;
+  if(k === 'ArrowLeft') it.x = Math.max(it.x - step, -1200); if(k === 'ArrowRight') it.x = Math.min(it.x + step, 1200);
   if(k === 'ArrowDown') it.y = Math.min(it.y + step, (p.veh.width || 76) / 2); if(k === 'ArrowUp') it.y = Math.max(it.y - step, -(p.veh.width || 76) / 2);
   SEL = it.id; ownEdit(); save(); renderItems(); renderCalc();
   var again = document.querySelector('.mk[data-id="' + it.id + '"]'); if(again) again.focus();
 });
 
 /* ---------- results ---------- */
-function axleBlock(name, load, rating, st, ratingName){
+function axleBlock(name, load, rating, st, ratingName, near){
   var pct = rating > 0 ? load / rating : NaN;
-  var bar = rating > 0 ? '<div class="bar ' + st + '"><i style="width:' + Math.max(0, Math.min(100, pct * 100)).toFixed(1) + '%"></i><u></u></div>' : '';
+  var bar = rating > 0 ? '<div class="bar ' + st + '"><i style="width:' + Math.max(0, Math.min(100, pct * 100)).toFixed(1) + '%"></i><u style="left:' + Math.round((near || AX.NEAR) * 100) + '%"></u></div>' : '';
   var spare = rating > 0 ? (load <= rating ? fw(rating - load) + ' to spare' : fw(load - rating) + ' over') : 'Type the ' + ratingName + ' from the sticker';
   var tag = st === 'over' ? 'Over' : st === 'close' ? 'Close' : st === 'ok' ? 'Under' : '';
   return '<div class="axl"><div class="nm"><span>' + name + '</span>' + (tag ? '<span class="tag ' + st + '">' + tag + (isFinite(pct) ? ' · ' + AX.pct(load, rating) + '%' : '') + '</span>' : '') + '</div>' +
@@ -980,22 +1084,32 @@ function renderNumbers(){
     h.push('<div class="tnote"><p><b>Your build adds ' + fw(T.addT) + '</b>: ' + signed(T.addF) + ' ' + uW() + ' on the front axle, ' + signed(T.addR) + ' ' + uW() + ' on the rear.</p>' +
       '<p>Add the empty vehicle\'s axle weights (step 1) to see the totals against your ratings.</p></div>');
   } else {
-    h.push(axleBlock('Front axle', T.f, v.gawrF, T.sF, 'GAWR'));
-    h.push(axleBlock('Rear axle', T.r, v.gawrR, T.sR, 'GAWR'));
-    h.push(axleBlock('Whole vehicle', T.t, v.gvwr, T.sT, 'GVWR'));
+    h.push(axleBlock('Front axle', T.f, v.gawrF, T.sF, 'rating', T.near));
+    h.push(axleBlock('Rear axle', T.r, v.gawrR, T.sR, 'rating', T.near));
+    h.push(axleBlock('Whole vehicle', T.t, v.gvwr, T.sT, 'GVWR / GVM', T.near));
     var n = [];
     n.push('<p>Your build adds <b>' + fw(T.addT) + '</b>: ' + signed(T.addF) + ' ' + uW() + ' on the front, ' + signed(T.addR) + ' ' + uW() + ' on the rear.</p>');
     if(T.t > 0) n.push('<p>Front axle share: ' + Math.round(T.frontShare * 100) + '% loaded' + (T.baseF + T.baseR > 0 ? ' (' + Math.round(T.baseF / (T.baseF + T.baseR) * 100) + '% empty)' : '') + '.</p>');
     if(T.liftFront > 0.5) n.push('<p>Weight behind the rear axle takes ' + fw(T.liftFront) + ' off the front axle.</p>');
+    if(T.liftRear > 0.5) n.push('<p>Weight ahead of the front axle takes ' + fw(T.liftRear) + ' off the rear axle.</p>');
     if(T.addT > 0 && Math.abs(T.sideY) >= 0.5) n.push('<p>The added weight sits ' + fd(T.sideY) + ' ' + (T.sideY > 0 ? 'left' : 'right') + ' of the middle' + (isFinite(T.sideDiff) && Math.abs(T.sideDiff) >= 1 ? ': the ' + (T.sideDiff > 0 ? 'left' : 'right') + ' wheels carry about ' + fw(Math.abs(T.sideDiff)) + ' more than the other side' : '') + '.</p>');
     h.push('<div class="tnote">' + n.join('') + '</div>');
     var w = AX.worst(T), names = [];
     [['front axle', T.sF], ['rear axle', T.sR], ['whole vehicle (GVWR)', T.sT]].forEach(function(x){ if(x[1] === w) names.push(x[0]); });
-    if(w === 'over') h.push('<div class="alert over">Over the ' + names.join(' and ') + ' rating on these numbers. Check the numbers, move or cut weight, and weigh the vehicle loaded before you drive it like this.</div>');
-    else if(w === 'close') h.push('<div class="alert close">Within 10% of the ' + names.join(' and ') + ' rating. A small error in any number can put you over: weigh the vehicle loaded, front and rear axle separately, before you travel.</div>');
-    if(T.guess) h.push('<div class="alert guess">The empty axle weights are a guess from the curb weight. They can be off by hundreds of ' + (MET() ? 'kilos' : 'pounds') + ' per axle. A scale ticket of the empty vehicle replaces the guess.</div>');
-    if((v.gawrF > 0 || v.gawrR > 0) && !(v.gvwr > 0)) h.push('<p class="tnote">Add the GVWR too: the whole vehicle has its own limit, lower than the two axles added up.</p>');
+    var band = Math.round((1 - T.near) * 100);
+    if(w === 'over') h.push('<div class="alert over">Over the ' + names.join(' and ') + ' rating on these numbers. Don\'t drive it loaded like this: move or cut weight, then weigh it to confirm it\'s under.</div>');
+    else if(w === 'close') h.push('<div class="alert close">Within ' + band + '% of the ' + names.join(' and ') + ' rating' + (T.guess ? ', with guessed empty weights' : '') + '. A small error in any number can put you over: weigh the vehicle loaded, front and rear axle separately, before you travel.</div>');
+    if(T.frontLight) h.push('<div class="alert over">The front axle ends up ' + fw(T.baseF - T.f) + ' lighter than when the vehicle is empty. Less weight on the steering axle means lighter steering and less front braking. Move weight forward or off the back, and check your vehicle\'s guidance on rear overhang loads.</div>');
+    var who = p.items.filter(function(it){ return !it.off && (it.person || /^\s*(driver|passenger|me|myself|people|person|crew|kids?|adults?)\b(?![\s-]*(side|seat))/i.test(it.name)); });   // r2 S2
+    if(v.base === 'scale' && (v.aboard === 'driver' || v.aboard === 'two') && who.length) h.push('<div class="alert close">Your empty ticket already has ' + (v.aboard === 'two' ? 'the driver and a passenger' : 'the driver') + ' on it, and the list has ' + esc(who.map(function(it){ return it.name; }).join(', ')) + ' too. If they really were in it on that ticket, untick "In the load" for them, or they count twice.</div>');
+    if(v.base === 'scale' && v.aboard === 'none' && !who.length && T.n) h.push('<p class="tnote">Nobody is on the list yet: add the driver (and anyone else who travels in it).</p>');
+    if(v.base === 'scale' && !v.aboard) h.push('<p class="tnote">Step 1: say who was in the vehicle on the empty ticket, so nobody is counted twice.</p>');
+    if(T.guess && v.curbKind === 'eu' && who.length) h.push('<div class="alert close">A UK/EU kerb weight already includes a 75 kg driver. Leave the driver out of the list, or untick them.</div>');
+    if(T.guess && v.curbKind === 'au') h.push('<p class="tnote">An Australian tare has only 10 L of fuel: add a Fuel item for the rest of your tanks.</p>');
+    if(T.guess) h.push('<div class="alert guess">The empty axle weights are a guess from the curb weight. They can be off by hundreds of ' + (MET() ? 'kilos' : 'pounds') + ' per axle, so the warnings here start at 80%. A scale ticket of the empty vehicle replaces the guess.</div>');
+    if((v.gawrF > 0 || v.gawrR > 0) && !(v.gvwr > 0)) h.push('<p class="tnote">Add the GVWR / GVM too: the whole vehicle has its own limit, usually lower than the two axles added up.</p>');
   }
+  if(!SAVE_OK) h.unshift('<p class="err" style="font-family:var(--body)">This browser isn\'t saving. Save a backup file (bottom of the page).</p>');
   h.push('<p class="fine">An estimate from the numbers you typed. Your door sticker and a scale ticket are what count; this can\'t tell you the vehicle is safe or legal.</p>');
   var html = h.join('');
   if(html !== lastNumbers){ $('ticket').innerHTML = html; lastNumbers = html; }
@@ -1024,21 +1138,22 @@ function renderSel(T){
   h.push('<p><b>' + fw(w) + '</b>, ' + posPhrase(p, it.x) + (it.off ? ' (left out of the load right now)' : '') + '. It puts ' + signed(s.f) + ' ' + uW() + ' on the front axle and ' + signed(s.r) + ' ' + uW() + ' on the rear.</p>');
   var mv = AX.moveEffect(w, FOOT(), v.wb);
   h.push('<p>Moving it ' + FOOTW() + ' toward the back puts ' + fw(mv) + ' more on the rear axle and takes the same off the front. Toward the front does the opposite.</p>');
-  var b1 = AX.band(v, p.items, idx, 1), b9 = AX.band(v, p.items, idx, AX.NEAR);
+  var b1 = AX.band(v, p.items, idx, 1), b9 = AX.band(v, p.items, idx, T.near), pc = Math.round(T.near * 100) + '%';
   if(b1 && (v.gawrF > 0 || v.gawrR > 0)){
     var g = VB || geo(p);
     var where = function(b){
-      var lo = Math.max(b.lo, g.x0), hi = Math.min(b.hi, g.x1);
+      var L = bandLimits(g, it), lo = Math.max(b.lo, L.lo), hi = Math.min(b.hi, L.hi);
       if(b.empty || hi < lo) return null;
-      var a = isFinite(b.lo) && b.lo > g.x0 ? posPhrase(p, b.lo) : null, z = isFinite(b.hi) && b.hi < g.x1 ? posPhrase(p, b.hi) : null;
+      var a = b.lo > L.lo ? posPhrase(p, b.lo) : null, z = b.hi < L.hi ? posPhrase(p, b.hi) : null;
       if(!a && !z) return 'anywhere on the vehicle';
       if(a && z) return 'from ' + a + ' to ' + z;
-      return a ? 'from ' + a + ' to the back' : 'from the front to ' + z;
+      return a ? 'from ' + a + ' to the back of the body' : 'from the front of the body to ' + z;
     };
     var w1 = where(b1), w9 = b9 ? where(b9) : null;
     if(!w1) h.push('<p class="err">With everything else where it is, no spot keeps both axles under their ratings with this item. Something else has to move or come out.</p>');
     else {
-      h.push('<p>With everything else where it is, both axles stay under their ratings ' + w1 + (w9 ? '; under 90% ' + w9 : '; no spot keeps both under 90%') + ' (the coloured band on the drawing).</p>');
+      h.push('<p>With everything else where it is, both axles stay under their ratings ' + w1 + (w9 ? '; under ' + pc + ' ' + w9 : '; no spot keeps both under ' + pc) + ' (the coloured band on the drawing).</p>');
+      if(b1.hi > v.wb + 1 && w > 0) h.push('<p>Behind the rear axle this item lifts weight off the front axle. Ratings say nothing about steering feel: don\'t use the back end to rescue an overloaded front axle without checking how much the front still carries.</p>');
     }
     if(b1.gvw && !it.off) h.push('<p class="err">The whole vehicle is over its GVWR with this on board, wherever it goes.</p>');
   }
@@ -1063,20 +1178,32 @@ function renderScale(T){
   if(document.activeElement !== $('scF')) $('scF').value = sc && sc.f ? plainNum(AX.wOut(sc.f, MET()), 0) : '';
   if(document.activeElement !== $('scR')) $('scR').value = sc && sc.r ? plainNum(AX.wOut(sc.r, MET()), 0) : '';
   if(!sc || !(v.wb > 0) || !T.baseKnown){ out.innerHTML = sc && !T.baseKnown ? '<p>Add the empty axle weights in step 1 to compare.</p>' : ''; return; }
-  var r = AX.residual({f: T.f, r: T.r}, sc, v.wb), rows = [['Front axle', T.f, sc.f], ['Rear axle', T.r, sc.r], ['Whole vehicle', T.t, sc.f + sc.r]];
+  var g = geo(p), r = AX.residual({f: T.f, r: T.r}, sc, v.wb, -g.foh, g.wb + g.roh), rows = [['Front axle', T.f, sc.f], ['Rear axle', T.r, sc.r], ['Whole vehicle', T.t, sc.f + sc.r]];
   var h = ['<div class="tblwrap"><table class="cmp"><tr><th></th><th>Plan</th><th>Scale</th><th>Difference</th></tr>' + rows.map(function(x){ return '<tr><td>' + x[0] + '</td><td>' + showW(x[1]) + '</td><td>' + showW(x[2]) + '</td><td>' + signed(x[2] - x[1]) + ' ' + uW() + '</td></tr>'; }).join('') + '</table></div>'];
-  if(Math.abs(r.dW) < Math.max(20, T.t * 0.01)) h.push('<p>The plan is within ' + fw(Math.abs(r.dW)) + ' of the scale on the whole vehicle.' + (Math.abs(r.dF) > 40 ? ' The split between the axles is off by ' + fw(Math.abs(r.dF)) + ': something sits further ' + (r.dF > 0 ? 'forward' : 'back') + ' than the plan says.' : '') + '</p>');
-  else if(r.dW > 0) h.push('<p>The scale says ' + fw(r.dW) + ' more than the plan. It acts like ' + fw(r.dW) + ' sitting ' + (isFinite(r.x) ? posPhrase(p, r.x) : 'somewhere') + ' that isn\'t on the list (or items heavier than you typed). Add it so the plan matches before you change the layout.</p>');
-  else h.push('<p>The scale says ' + fw(-r.dW) + ' less than the plan. Some weights in the list are higher than real, or something on the list wasn\'t in the vehicle.</p>');
+  var split = Math.abs(r.dF) > Math.max(40, T.t * 0.005) ? ' The front axle is ' + fw(Math.abs(r.dF)) + (r.dF > 0 ? ' heavier' : ' lighter') + ' than planned and the rear ' + fw(Math.abs(r.dR)) + (r.dR > 0 ? ' heavier' : ' lighter') + '.' : '';
+  if(T.guess) h.push('<p>Most of the difference is probably the guessed empty weight in step 1. You can work the empty axle weights out from this ticket instead (ticket minus everything on the list), as long as the vehicle was loaded exactly as the list says.</p><button type="button" class="btn small" id="scBase">Use this ticket for the empty weights</button>');
+  else if(Math.abs(r.dW) < Math.max(20, T.t * 0.01)) h.push('<p>The plan is within ' + fw(Math.abs(r.dW)) + ' of the scale on the whole vehicle.' + (split ? split + ' Something sits further ' + (r.dF > 0 ? 'forward' : 'back') + ' than the plan says.' : '') + '</p>');
+  else if(r.dW > 0 && r.onBody) h.push('<p>The scale says ' + fw(r.dW) + ' more than the plan.' + split + ' It acts like roughly ' + fw(r.dW) + ' sitting about ' + posPhrase(p, r.x) + ' that isn\'t on the list, or items there heavier than you typed.</p>');
+  else if(r.dW > 0) h.push('<p>The scale says ' + fw(r.dW) + ' more than the plan.' + split + ' That pattern doesn\'t fit one missing item: some items are further ' + (r.dF > 0 ? 'forward' : 'back') + ' than the plan says, or the empty ticket was taken with different fuel or people aboard.</p>');
+  else h.push('<p>The scale says ' + fw(-r.dW) + ' less than the plan.' + split + ' Some weights in the list are higher than real, something on the list wasn\'t in the vehicle, or the empty ticket had more fuel or people aboard.</p>');
   var sF = AX.status(sc.f, v.gawrF), sR = AX.status(sc.r, v.gawrR), sT = AX.status(sc.f + sc.r, v.gvwr);
   if([sF, sR, sT].indexOf('over') >= 0) h.push('<div class="alert over">The scale ticket is over a rating on your sticker. That number is measured, not estimated.</div>');
   else if([sF, sR, sT].indexOf('close') >= 0) h.push('<div class="alert close">The scale ticket is within 10% of a rating on your sticker.</div>');
+  if(!T.guess && sc.f < T.baseF - Math.max(20, T.baseF * 0.01)) h.push('<div class="alert over">On the ticket the front axle is lighter than the empty vehicle\'s front axle: weight at the back is lifting the steering axle.</div>');
   out.innerHTML = h.join('');
 }
+$('scOut').addEventListener('click', function(e){
+  if(!e.target.closest('#scBase')) return;
+  var p = cur(), T = AX.totals(p.veh, p.items), sc = p.scale; if(!sc) return;
+  var f = sc.f - T.addF, r = sc.r - T.addR;
+  if(!(f > 0 && r > 0)){ say('That ticket minus the list comes out below zero on an axle. Check the numbers.'); return; }
+  p.veh.base = 'scale'; p.veh.emptyF = f; p.veh.emptyR = r; p.veh.aboard = 'none';   // r2 M2: the list (people too) was taken off, so nobody is on this "empty" ticket
+  ownEdit(); save(); renderVeh(); renderCalc(); say('Empty axle weights worked out: the loaded ticket minus everything on the list, people included.');
+});
 ['scF', 'scR'].forEach(function(id){ $(id).addEventListener('input', function(){
   var p = cur(), f = AX.num($('scF').value), r = AX.num($('scR').value), met = MET();
   this.classList.toggle('bad', !!this.value.trim() && !(AX.num(this.value) > 0));
-  if(f > 0 && r > 0){ p.scale = {f: AX.wIn(f, met), r: AX.wIn(r, met), date: today()}; if(!p.sample) trackEver('scale-check'); }
+  if(f > 0 && r > 0){ p.scale = {f: AX.wIn(f, met), r: AX.wIn(r, met), date: today()}; if(!p.sample && EVER['full-check']) trackEver('scale-check'); }   // r1 code S3: only once the plan was a real answer
   else if(!$('scF').value.trim() && !$('scR').value.trim()) p.scale = null;
   ownEdit(); save(); renderNumbers(); renderScale(AX.totals(p.veh, p.items));
 }); });
@@ -1112,18 +1239,19 @@ function startMine(){
 function scrollToApp(){ setTimeout(function(){ try{ $('app').scrollIntoView({block: 'start'}); }catch(e){} }, 30); }
 $('goMine').addEventListener('click', startMine);
 $('sampleToMine').addEventListener('click', startMine);
+$('vehLockMine').addEventListener('click', startMine);
 $('goSample').addEventListener('click', function(){
-  var s = null; S.plans.forEach(function(p){ if(p.sample) s = p; });
-  if(!s){ s = samplePlan(); S.plans.push(s); }
-  track('sample-open'); openPlan(s.id); SEL = s.items[s.items.length - 1].id; renderAll(); scrollToApp();
+  S.plans = S.plans.filter(function(p){ return !p.sample; });   // r2 S7: a fresh sample each time (deleted or changed items come back)
+  var s = samplePlan(); S.plans.push(s);
+  trackEver('sample-open'); openPlan(s.id); SEL = s.items[s.items.length - 1].id; renderAll(); scrollToApp();
 });
 
 /* ---------- compare, CSV, print ---------- */
 function proOnly(why){ if(isPro()) return true; proGate(why); return false; }
 $('btnCmp').addEventListener('click', function(){
   if(!proOnly('Comparing plans')) return;
-  var cell = function(load, rating){ var st = AX.status(load, rating); return '<td>' + showW(load) + (rating > 0 ? ' <span class="tag ' + st + '">' + AX.pct(load, rating) + '%</span>' : '') + '</td>'; };
-  var rows = S.plans.map(function(p){ var T = AX.totals(p.veh, p.items); return '<tr><td>' + esc(p.name) + '</td>' + (p.veh.wb > 0 && T.baseKnown ? cell(T.f, p.veh.gawrF) + cell(T.r, p.veh.gawrR) + cell(T.t, p.veh.gvwr) : '<td colspan="3">Needs the wheelbase and empty weights</td>') + '</tr>'; });
+  var cell = function(load, rating, near){ var st = AX.status(load, rating, near); return '<td>' + showW(load) + (rating > 0 ? ' <span class="tag ' + st + '">' + AX.pct(load, rating) + '%</span>' : '') + '</td>'; };
+  var rows = ownPlans().map(function(p){ var T = AX.totals(p.veh, p.items); return '<tr><td>' + esc(p.name) + '</td>' + (p.veh.wb > 0 && T.baseKnown ? cell(T.f, p.veh.gawrF, T.near) + cell(T.r, p.veh.gawrR, T.near) + cell(T.t, p.veh.gvwr, T.near) : '<td colspan="3">Needs the wheelbase and empty weights</td>') + '</tr>'; });
   $('cmpBody').innerHTML = '<table class="cmp"><tr><th>Plan</th><th>Front (' + uW() + ')</th><th>Rear (' + uW() + ')</th><th>Total (' + uW() + ')</th></tr>' + rows.join('') + '</table>';
   trackEver('compare-view');
   try{ $('cmpDlg').showModal(); }catch(e){ $('cmpDlg').setAttribute('open', ''); }
@@ -1134,32 +1262,39 @@ function download(name, text, type){
   a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click();
   setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 500);
 }
-function csvCell(s){ s = String(s); if(/^[=+\-@\t\r]/.test(s)) s = "'" + s; return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }
+function csvCell(s){ s = String(s); if(/^[=+\-@\t\r]/.test(s) && !/^-?\d+(\.\d+)?$/.test(s)) s = "'" + s;   /* r1 code S6: a plain negative number stays a number */ return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }
 $('btnCsv').addEventListener('click', function(){
   if(!proOnly('Exporting the list')) return;
   var p = cur(), v = p.veh, met = MET();
-  var lines = [['#', 'Item', 'Weight (' + uW() + ')', 'Position (' + posWords(p) + ')', 'Side (' + uD() + ', + = left)', 'Front axle share (' + uW() + ')', 'Rear axle share (' + uW() + ')', 'In the load'].map(csvCell).join(',')];
+  var lines = [['#', 'Item', 'Weight (' + uW() + ')', 'Where', 'Position (' + posWords(p) + '; negative = the other way)', 'Side', 'From the middle (' + uD() + ')', 'Front axle share (' + uW() + ')', 'Rear axle share (' + uW() + ')', 'In the load'].map(csvCell).join(',')];
   p.items.forEach(function(it, i){ var w = AX.itemWeight(it), s = AX.split(w, it.x, v.wb);
-    lines.push([i + 1, it.name, plainNum(AX.wOut(w, met), 1), plainNum(inVal(posShow(p, it.x)), 0), plainNum(inVal(it.y), 0), plainNum(AX.wOut(s.f, met), 1), plainNum(AX.wOut(s.r, met), 1), it.off ? 'no' : 'yes'].map(csvCell).join(',')); });
+    lines.push([i + 1, it.name, plainNum(AX.wOut(w, met), 1), posPhrase(p, it.x), plainNum(inVal(posShow(p, it.x)), 0), it.y > 0.5 ? 'left' : it.y < -0.5 ? 'right' : 'middle', plainNum(inVal(Math.abs(it.y)), 0), plainNum(AX.wOut(s.f, met), 1), plainNum(AX.wOut(s.r, met), 1), it.off ? 'no' : 'yes'].map(csvCell).join(',')); });
   download('axle-plan-' + today() + '.csv', lines.join('\r\n'), 'text/csv');
   trackEver('csv-export');
 });
-$('btnPrint').addEventListener('click', function(){
-  var p = cur(), v = p.veh, T = AX.totals(v, p.items), met = MET();
+function buildSheet(){
+  var p = cur(); if(!p) return false;
+  var v = p.veh, T = AX.totals(v, p.items), met = MET();
   var row = function(n, l, r){ return '<tr><td>' + n + '</td><td>' + (isFinite(l) ? showW(l) : '–') + '</td><td>' + (r > 0 ? showW(r) : '–') + '</td><td>' + (r > 0 && isFinite(l) ? AX.pct(l, r) + '%' : '') + '</td><td><span class="blank"></span></td></tr>'; };
   var h = ['<h1>Axle Plan · ' + esc(p.name) + '</h1>',
     '<p>' + esc(new Date().toLocaleDateString('en-US', {month: 'long', day: 'numeric', year: 'numeric'})) + ' · ' + esc(AX.preset(v.preset).id === 'other' ? 'Wheelbase ' + fd(v.wb) : AX.preset(v.preset).name) + ' · weights in ' + uW() + '</p>',
     '<div class="box"><b>An estimate, not a weighing.</b> Arithmetic on the numbers typed into the plan. The door-sticker ratings and the scale ticket are what count.</div>',
     '<table><tr><th></th><th>Plan</th><th>Rating</th><th>Used</th><th>Scale says</th></tr>' + (T.baseKnown ? row('Front axle', T.f, v.gawrF) + row('Rear axle', T.r, v.gawrR) + row('Whole vehicle', T.t, v.gvwr) : '<tr><td colspan="5">Empty axle weights not entered</td></tr>') + '</table>',
+    (T.baseKnown ? (function(){ var w = AX.worst(T), m = []; if(w === 'over') m.push('Over a rating on these numbers.'); else if(w === 'close') m.push('Within ' + Math.round((1 - T.near) * 100) + '% of a rating.'); if(T.frontLight) m.push('The front axle carries less than when empty.'); if(T.guess) m.push('Empty axle weights are a guess from the curb weight.'); return m.length ? '<p class="box"><b>' + m.join(' ') + '</b></p>' : ''; })() : '') +
     '<p>Empty vehicle: front ' + (T.baseKnown ? showW(T.baseF) + ', rear ' + showW(T.baseR) + (T.guess ? ' (guessed from curb weight)' : ' (scale ticket)') : '–') + '.</p>',
-    '<table><tr><th>#</th><th>Item</th><th>Weight</th><th>Position (' + esc(posWords(p)) + ')</th><th>Front</th><th>Rear</th></tr>' +
-      p.items.map(function(it, i){ var w = AX.itemWeight(it), s = AX.split(w, it.x, v.wb); return '<tr><td>' + (i + 1) + '</td><td style="text-align:left">' + esc(it.name || 'Item') + (it.off ? ' (not in the load)' : '') + '</td><td>' + showW(w) + '</td><td>' + showD(posShow(p, it.x)) + '</td><td>' + (it.off ? '' : showW(s.f)) + '</td><td>' + (it.off ? '' : showW(s.r)) + '</td></tr>'; }).join('') + '</table>',
+    '<table><tr><th>#</th><th>Item</th><th>Weight</th><th>Where</th><th>Front</th><th>Rear</th></tr>' +
+      p.items.map(function(it, i){ var w = AX.itemWeight(it), s = AX.split(w, it.x, v.wb); return '<tr><td>' + (i + 1) + '</td><td style="text-align:left">' + esc(it.name || 'Item') + (it.off ? ' (not in the load)' : '') + '</td><td>' + showW(w) + '</td><td>' + esc(posPhrase(p, it.x)) + '</td><td>' + (it.off ? '' : showW(s.f)) + '</td><td>' + (it.off ? '' : showW(s.r)) + '</td></tr>'; }).join('') + '</table>',
     '<p>At a truck-stop scale: front wheels on the first platform, rear wheels on the second. Load it as the plan says (water, people, gear).</p>',
     '<p style="font-size:9pt">samsbench.com/axle-plan</p>'];
   $('sheet').innerHTML = h.join('');
-  if(!p.sample) trackEver('print-sheet');
+  return true;
+}
+$('btnPrint').addEventListener('click', function(){
+  var p = cur(); if(!buildSheet()) return;
+  if(!p.sample && weighted(p) >= 1 && AX.totals(p.veh, p.items).baseKnown) trackEver('print-sheet');   // r1 code S3: not on an empty plan
   setTimeout(function(){ window.print(); }, 50);
 });
+window.addEventListener('beforeprint', function(){ if(buildSheet()) document.body.classList.add('printing'); });   // r2 S8: always the current numbers   // r1 code S5: Ctrl+P and the phone share sheet
 
 /* ---------- Pro ---------- */
 function renderPro(){
@@ -1204,17 +1339,25 @@ function unlock(){
       else throw new Error('bad reply');
     }).catch(function(){ unlocking = false; msg.innerHTML = '<span class="err">Couldn\'t reach the checker right now. Check your connection, or wait a few minutes and try again.</span>'; });
 }
+var BUY_CLICKED = 0;
 $('btnBuy').addEventListener('click', function(e){
   if(GC_CODE && !SELFTEST && !(window.goatcounter && window.goatcounter.count) && !e.ctrlKey && !e.metaKey && !e.shiftKey){   // counter not loaded yet: queue it and leave a moment later
-    var go = this.href; e.preventDefault(); track('buy-click'); setTimeout(function(){ location.href = go; }, 1500); return;
+    var go = this.href; e.preventDefault(); BUY_CLICKED++; if(EVER['buy-click']) track('buy-click-again'); else trackEver('buy-click'); setTimeout(function(){ location.href = go; }, 1500); return;
   }
-  trackNow('buy-click');
+  BUY_CLICKED++; if(EVER['buy-click'] && !SELFTEST) trackNow('buy-click-again'); else { EVER['buy-click'] = 1; try{ localStorage.setItem('ap.ever', JSON.stringify(EVER)); }catch(e){} trackNow('buy-click'); }   // r1 M2 / r2 N1: one per browser, repeats counted apart
 });
 $('btnUnlock').addEventListener('click', unlock);
 $('proKey').addEventListener('keydown', function(e){ if(e.key === 'Enter') unlock(); });
+var PENDING_SYNC = false;
+function syncFromStorage(){
+  PENDING_SYNC = false;
+  var st = loadState(); if(!st) return;
+  var mine = S.cur; S = st; if(find(mine)) S.cur = mine; else if(!cur() && S.plans.length) S.cur = S.plans[0].id;   // r1 code S8: stay on this tab's plan
+  renderAll();
+}
 window.addEventListener('storage', function(e){
   if(e.key === PROKEY){ PRO = lsGet(PROKEY, {}) || {}; renderPro(); }
-  if(e.key === KEY && !DRAG){ var st = loadState(); if(st){ S = st; if(!cur() && S.plans.length) S.cur = S.plans[0].id; renderAll(); } }
+  if(e.key === KEY){ if(DRAG) PENDING_SYNC = true; else syncFromStorage(); }
 });
 
 /* ---------- backup and sharing ---------- */
@@ -1225,6 +1368,8 @@ $('fileIn').addEventListener('change', function(){
   rd.onload = function(){
     var st = null; try{ st = cleanState(JSON.parse(rd.result)); }catch(e){}
     if(!st){ say('That file isn\'t an Axle Plan backup.'); return; }
+    var seenSample = false; st.plans = st.plans.filter(function(p){ if(!p.sample) return true; if(seenSample || p.items.length > 20) return false; seenSample = true; return true; });   // r1 code N5
+    if(!find(st.cur) && st.plans.length) st.cur = st.plans[0].id;
     var mine = st.plans.filter(function(p){ return !p.sample; });
     if(!isPro() && (mine.length > FREE_PLANS || mine.some(function(p){ return p.items.length > FREE_ITEMS; }))){ proGate('A backup this big'); return; }
     if(S.plans.length && !confirm('Replace the ' + S.plans.length + ' plan' + (S.plans.length > 1 ? 's' : '') + ' here with the ' + st.plans.length + ' in the backup?')) return;
@@ -1253,10 +1398,11 @@ if(!STORAGE_WORKS) setSaveOk(false);
 fillPresets(); renderChips(); renderAll(); renderPro();
 window.addEventListener('resize', function(){ if(cur()) renderDraw(); });
 try{ window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function(){ if(cur()) renderCalc(); }); }catch(e){}
-window.addEventListener('afterprint', function(){ $('sheet').innerHTML = ''; });
+window.addEventListener('afterprint', function(){ $('sheet').innerHTML = ''; document.body.classList.remove('printing'); });
+/* with nothing in #sheet, printing shows the page itself rather than a blank sheet */
 /* pro-view only once someone is really here */
 try{ var seenPro = false, proIn = false;
-  var proSeen = function(){ if(proIn && HUMAN && !seenPro && !isPro()){ seenPro = true; track('pro-view'); } };
+  var proSeen = function(){ if(proIn && HUMAN && !seenPro && !isPro()){ seenPro = true; trackEver('pro-view'); } };   // r2 N1: people, not visits
   new IntersectionObserver(function(es){ es.forEach(function(x){ proIn = x.isIntersecting; proSeen(); }); }).observe($('proSec'));
   onHuman.push(function(){ setTimeout(proSeen, 0); });
 }catch(e){}
@@ -1267,7 +1413,7 @@ if(GC_CODE){ var gs = document.createElement('script'); gs.async = true; gs.src 
   var via = (q.get('via') || '').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 20), af = (q.get('a') || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40);
   if(VIA_EV) fireVia();
   if(af) track('aff-' + af);
-  if(q.get('bought') === '1'){ track('bought-return'); if(!isPro()) setTimeout(function(){ $('proSec').scrollIntoView(); $('proKey').focus(); $('proMsg').innerHTML = '<p class="note">Thanks for buying. Type the email you paid with and press Unlock Pro.</p>'; }, 400); }
+  if(q.get('bought') === '1'){ track('bought-return'); try{ q.delete('bought'); history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q.toString() : '') + location.hash); }catch(e){} if(!isPro()) setTimeout(function(){ $('proSec').scrollIntoView(); $('proKey').focus(); $('proMsg').innerHTML = '<p class="note">Thanks for buying. Type the email you paid with and press Unlock Pro.</p>'; }, 400); }
   if(via.indexOf('selftest') === 0 && q.get('fire') === 'all') ALL_EVENTS.forEach(function(n){ track(n); });   // live check only
 })();
 /* ---------- paid pass-on links (11-30; the same block as the other tools) ---------- */
