@@ -5,10 +5,10 @@
 <script>/* 12-04 media-c: Whop's checkout can come back as ?receipt_id=…&checkout_status=success without our ?bought=1 (bizz-n18 live test). Read that as bought=1 and drop Whop's payment ids from the address, before any other script or the counter runs. */(function(){try{var q=new URLSearchParams(location.search);if(q.get('checkout_status')!=='success')return;['receipt_id','payment_id','checkout_status','status','state_id'].forEach(function(k){q.delete(k);});q.set('bought','1');history.replaceState(null,'',location.pathname+'?'+q.toString()+location.hash);}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Axle Plan · front and rear axle weight for your van or truck build</title>
-<meta name="description" content="Plan where each part of a camper van, truck camper or overland build sits, and see the load on the front and rear axle against your door-sticker ratings before you build. An estimate to take to the scale. Free, no sign-up.">
+<meta name="description" content="Plan where each part of a camper van, ute, truck camper or 4WD build sits, and see the load on the front and rear axle against your axle ratings and GVWR / GVM before you build. An estimate to take to the scale. Free, no sign-up.">
 <link rel="canonical" href="https://samsbench.com/axle-plan/">
 <meta property="og:title" content="Axle Plan: what each axle carries, before you build">
-<meta property="og:description" content="Drag the batteries, water, bed and roof rack to where they'll sit. See front and rear axle load against your door sticker, and what moving something a foot changes. Free, no sign-up.">
+<meta property="og:description" content="Drag the batteries, water, bed and roof rack to where they'll sit. See front and rear axle load against your axle ratings, and what moving something changes. Free, no sign-up.">
 <meta property="og:image" content="https://samsbench.com/axle-plan/og.png">
 <meta property="og:url" content="https://samsbench.com/axle-plan/">
 <meta name="twitter:card" content="summary_large_image">
@@ -202,10 +202,10 @@ dialog::backdrop{background:rgba(20,16,10,.55)}
 <section class="hero" id="hero">
   <div>
     <h1>Know what each axle carries before you build.</h1>
-    <p class="lede">Put each part of your van, truck camper or overland build where it will sit: batteries, water, bed, roof rack, bikes on the back. See the load on the front and rear axle against the ratings on your door sticker, and what moving something a foot changes.</p>
+    <p class="lede">Put each part of your van, ute, truck camper or 4WD build where it will sit: batteries, water, bed, roof rack, bikes on the back. See the load on the front and rear axle against your vehicle's ratings (door sticker, compliance or VIN plate), and what moving something changes.</p>
     <div class="est" id="estHero" role="note">
       <svg class="hazard" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3 38 36H2Z" fill="#f2b705" stroke="#16181b" stroke-width="3" stroke-linejoin="round"/><path d="M20 14v11" stroke="#16181b" stroke-width="4" stroke-linecap="round"/><circle cx="20" cy="30.5" r="2.4" fill="#16181b"/></svg>
-      <div><b>An estimate, not a weighing</b><p>It's arithmetic on the numbers you type. The ratings on your door sticker and a scale ticket are what count. It can't tell you a build is safe or legal. When a number comes close to a rating, weigh the vehicle loaded, front and rear axle separately.</p></div>
+      <div><b>An estimate, not a weighing</b><p>It's arithmetic on the numbers you type. Your vehicle's ratings and a scale ticket or weighbridge docket are what count. It can't tell you a build is safe or legal. When a number comes close to a rating, weigh the vehicle loaded, front and rear axle separately.</p></div>
     </div>
     <div class="row btns"><button type="button" class="btn yel" id="goMine">Start with my vehicle</button><button type="button" class="btn ghost" id="goSample">Try the sample van</button></div>
   </div>
@@ -242,7 +242,7 @@ dialog::backdrop{background:rgba(20,16,10,.55)}
     <p class="samplebar hide" id="vehLock" style="margin:0 0 12px">The sample's vehicle numbers are fixed. Your own vehicle goes in your own plan: <button type="button" class="btn small" id="vehLockMine">Start my own plan</button></p>
     <div class="vgrid">
       <label class="fld"><span>Vehicle</span><select id="vPreset"></select></label>
-      <label class="fld"><span>Wheelbase</span><span class="in"><input class="num" data-k="wb" data-t="d" inputmode="decimal"><span class="unit" data-u="d"></span></span><small>Centre of the front wheel to centre of the rear wheel.</small></label>
+      <label class="fld"><span>Wheelbase</span><span class="in"><input class="num" data-k="wb" data-t="d" inputmode="decimal"><span class="unit" data-u="d"></span></span><small>Centre of the front wheel to centre of the rear wheel. A preset fills it in from the maker's spec: check it against your owner's manual.</small></label>
     </div>
     <div class="sticker">
       <label class="fld"><span>GVWR / GVM (whole vehicle)</span><span class="in"><input class="num" data-k="gvwr" data-t="w" inputmode="decimal"><span class="unit" data-u="w"></span></span></label>
@@ -383,7 +383,18 @@ var PRESETS = [
   {id: 'transit130', name: 'Ford Transit, 130" wheelbase', wb: 130, foh: 37, roh: 53, width: 81},
   {id: 'transit148', name: 'Ford Transit, 148" wheelbase', wb: 148, foh: 37, roh: 51, width: 81},
   {id: 'transit148x', name: 'Ford Transit, 148" extended (EL)', wb: 148, foh: 37, roh: 79, width: 81},
-  {id: 'other', name: 'Other van, pickup or 4WD (type the wheelbase)', wb: 0, foh: 0, roh: 0, width: 76}
+  // AU / UK / EU bases (letters r1 #7). Wheelbase from the maker's spec; mm converted to inches. Outline only for the drawing.
+  {id: 'ducatoL2', name: 'Fiat Ducato / Peugeot Boxer / Citroën Relay, L2 (3450 mm)', wb: 3450 / 25.4, foh: 37, roh: 40, width: 80},
+  {id: 'ducatoL3', name: 'Fiat Ducato / Peugeot Boxer / Citroën Relay, L3 (4035 mm)', wb: 4035 / 25.4, foh: 37, roh: 40, width: 80},
+  {id: 'crafterM', name: 'VW Crafter / MAN TGE, medium wheelbase (3640 mm)', wb: 3640 / 25.4, foh: 38, roh: 48, width: 80},
+  {id: 'crafterL', name: 'VW Crafter / MAN TGE, long wheelbase (4490 mm)', wb: 4490 / 25.4, foh: 38, roh: 52, width: 80},
+  {id: 'lc79dc', name: 'Toyota LandCruiser 79 dual cab (3180 mm)', wb: 3180 / 25.4, foh: 32, roh: 60, width: 72},
+  {id: 'lc76', name: 'Toyota LandCruiser 76 wagon (2730 mm)', wb: 2730 / 25.4, foh: 32, roh: 38, width: 72},
+  {id: 'lc300', name: 'Toyota LandCruiser 300 (2850 mm)', wb: 2850 / 25.4, foh: 34, roh: 42, width: 78},
+  {id: 'hiluxdc', name: 'Toyota Hilux dual cab (3085 mm)', wb: 3085 / 25.4, foh: 34, roh: 50, width: 72},
+  {id: 'ranger22', name: 'Ford Ranger dual cab, 2022 on (3270 mm)', wb: 3270 / 25.4, foh: 34, roh: 50, width: 76},
+  {id: 'dmax20', name: 'Isuzu D-Max / Mazda BT-50 dual cab, 2020 on (3125 mm)', wb: 3125 / 25.4, foh: 34, roh: 52, width: 74},
+  {id: 'other', name: 'Other van, ute, pickup or 4WD (type the wheelbase)', wb: 0, foh: 0, roh: 0, width: 76}
 ];
 function preset(id){ for(var i = 0; i < PRESETS.length; i++) if(PRESETS[i].id === id) return PRESETS[i]; return PRESETS[PRESETS.length - 1]; }
 
@@ -838,7 +849,7 @@ var CHIPS = [
   {n: 'Driver', at: .13, person: 1}, {n: 'Passenger', at: .13, person: 1}, {n: 'Fuel (more than on the ticket)', tank: 1, fluid: 'diesel', at: .55}, {n: 'Batteries', at: .75}, {n: 'Fresh water tank', tank: 1, at: .6}, {n: 'Grey water tank', tank: 1, at: .55},
   {n: 'Fridge', at: .4}, {n: 'Bed and mattress', at: 1.1}, {n: 'Cabinets', at: .5}, {n: 'Roof rack', at: .65}, {n: 'Solar panels', at: .7},
   {n: 'Rooftop tent', at: .45}, {n: 'Drawers / storage system', at: 1.05}, {n: 'Bikes on a hitch rack', at: 'hitch'}, {n: 'Spare wheel carrier', at: 'tail'},
-  {n: 'Trailer tongue weight', at: 'hitch'}, {n: 'Winch and bull bar', at: 'nose'}
+  {n: 'Tow ball / tongue weight', at: 'hitch'}, {n: 'Winch and bull bar', at: 'nose'}
 ];
 function chipX(p, c){
   var v = p.veh, wb = v.wb || 140;
@@ -1110,7 +1121,7 @@ function renderNumbers(){
     if((v.gawrF > 0 || v.gawrR > 0) && !(v.gvwr > 0)) h.push('<p class="tnote">Add the GVWR / GVM too: the whole vehicle has its own limit, usually lower than the two axles added up.</p>');
   }
   if(!SAVE_OK) h.unshift('<p class="err" style="font-family:var(--body)">This browser isn\'t saving. Save a backup file (bottom of the page).</p>');
-  h.push('<p class="fine">An estimate from the numbers you typed. Your door sticker and a scale ticket are what count; this can\'t tell you the vehicle is safe or legal.</p>');
+  h.push('<p class="fine">An estimate from the numbers you typed. Your vehicle\'s ratings and a scale ticket are what count; this can\'t tell you the vehicle is safe or legal.</p>');
   var html = h.join('');
   if(html !== lastNumbers){ $('ticket').innerHTML = html; lastNumbers = html; }
   // mini bar
@@ -1278,7 +1289,7 @@ function buildSheet(){
   var row = function(n, l, r){ return '<tr><td>' + n + '</td><td>' + (isFinite(l) ? showW(l) : '–') + '</td><td>' + (r > 0 ? showW(r) : '–') + '</td><td>' + (r > 0 && isFinite(l) ? AX.pct(l, r) + '%' : '') + '</td><td><span class="blank"></span></td></tr>'; };
   var h = ['<h1>Axle Plan · ' + esc(p.name) + '</h1>',
     '<p>' + esc(new Date().toLocaleDateString('en-US', {month: 'long', day: 'numeric', year: 'numeric'})) + ' · ' + esc(AX.preset(v.preset).id === 'other' ? 'Wheelbase ' + fd(v.wb) : AX.preset(v.preset).name) + ' · weights in ' + uW() + '</p>',
-    '<div class="box"><b>An estimate, not a weighing.</b> Arithmetic on the numbers typed into the plan. The door-sticker ratings and the scale ticket are what count.</div>',
+    '<div class="box"><b>An estimate, not a weighing.</b> Arithmetic on the numbers typed into the plan. The vehicle's ratings and the scale ticket are what count.</div>',
     '<table><tr><th></th><th>Plan</th><th>Rating</th><th>Used</th><th>Scale says</th></tr>' + (T.baseKnown ? row('Front axle', T.f, v.gawrF) + row('Rear axle', T.r, v.gawrR) + row('Whole vehicle', T.t, v.gvwr) : '<tr><td colspan="5">Empty axle weights not entered</td></tr>') + '</table>',
     (T.baseKnown ? (function(){ var w = AX.worst(T), m = []; if(w === 'over') m.push('Over a rating on these numbers.'); else if(w === 'close') m.push('Within ' + Math.round((1 - T.near) * 100) + '% of a rating.'); if(T.frontLight) m.push('The front axle carries less than when empty.'); if(T.guess) m.push('Empty axle weights are a guess from the curb weight.'); return m.length ? '<p class="box"><b>' + m.join(' ') + '</b></p>' : ''; })() : '') +
     '<p>Empty vehicle: front ' + (T.baseKnown ? showW(T.baseF) + ', rear ' + showW(T.baseR) + (T.guess ? ' (guessed from curb weight)' : ' (scale ticket)') : '–') + '.</p>',
