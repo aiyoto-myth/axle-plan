@@ -641,7 +641,9 @@ function trackEver(name){
 var U_MAIL = (function(){ var v = ''; try{ v = (new URLSearchParams(location.search).get('via') || '').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 20); }catch(e){}
   if(!v){ try{ v = sessionStorage.getItem('ap.src') || ''; }catch(e){} } return !!OWN_RE.exec(v); })();
 var U_ONCE = {}, U_SIZE = -1, U_TIERS = ['1', '2', '3-5', '6-10', '11-20', '21-50', '51+'];
-function trackU(name){ if(U_ONCE[name]) return; U_ONCE[name] = 1; track(name); if(!SELFTEST) track(name + (U_MAIL ? '.mail' : '.web')); }
+/* once per tab, a reload of the same tab included */
+function uOnce(name){ if(U_ONCE[name]) return true; U_ONCE[name] = 1; try{ var o = JSON.parse(sessionStorage.getItem('ap.u1') || '{}') || {}; if(o[name]) return true; o[name] = 1; sessionStorage.setItem('ap.u1', JSON.stringify(o)); }catch(e){} return false; }
+function trackU(name){ if(uOnce(name)) return; track(name); if(!SELFTEST) track(name + (U_MAIL ? '.mail' : '.web')); }
 function uSize(n){
   var t = n >= 51 ? 6 : n >= 21 ? 5 : n >= 11 ? 4 : n >= 6 ? 3 : n >= 3 ? 2 : n >= 2 ? 1 : n >= 1 ? 0 : -1, had = U_SIZE;
   try{ var k = parseInt(localStorage.getItem('ap.usize'), 10); if(k > had) had = Math.min(k, 6); }catch(e){}   // another tab may have sent it
