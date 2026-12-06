@@ -601,7 +601,8 @@ var FUNNEL_EV = {'sample-open':1, 'sample-drag':1, 'tool-start':1, 'vehicle-set'
                  'pro-view':1, 'pro-limit':1, 'buy-click':1, 'bought-return':1, 'pro-unlocked':1, 'pro-gift':1, 'share-copy':1};
 var ALL_EVENTS = ['tool-start','sample-open','sample-drag','vehicle-set','base-scale','base-guess','item-own','items-5','full-check','drag-move','band-seen','nudge',
                   'near-limit','over-limit','front-light','scale-check','sample-edit','buy-click-again','print-sheet','resumed','units-metric','ref-rear','plan-copy','compare-view','csv-export',
-                  'pro-view','pro-limit','buy-click','bought-return','pro-unlocked','pro-notfound','pro-gift','code-miss','share-copy','backup','restore'];
+                  'pro-view','pro-limit','buy-click','bought-return','pro-unlocked','pro-notfound','pro-gift','code-miss','share-copy','backup','restore',
+                  'u-start','u-result','u-export','u-wall','u-return','u-size-1','u-size-2','u-size-3-5','u-size-6-10','u-size-11-20','u-size-21-50','u-size-51+'];
 var ONCE = {}, QUEUE = [], SENDING = false, GC_READY = 0, WAITS = 0;
 /* one hit every 700 ms, the first 1.5 s after count.js loads: GoatCounter drops hits above ~4/s per visitor (bizz-handbell 11-24).
    Self-tests send only "<event>.selftest*"; ?skipgc or localStorage.skipgc sends nothing. */
@@ -633,6 +634,21 @@ function trackEver(name){
   ONCE[name] = 1; EVER[name] = 1; try{ localStorage.setItem('ap.ever', JSON.stringify(EVER)); }catch(e){}
   track(name);
 }
+/* ---------- unified funnel (marketing/FUNNEL_STANDARD.md, 12-06): the same u-* names in every tool, sent on top of the events above ----------
+   u-start / u-result / u-export / u-wall / u-return: once per tab, plus a copy tagged .mail (this tab came in on a letter code or its pass-on) or .web.
+   u-size-<tier>: items in the person's own plan (what the free line counts). The highest tier sent is kept in this browser; a jump sends every
+   tier in between, so u-size-X counts browsers whose plan ever reached X. Self-tests send only "<event>.selftest*" (track does that). */
+var U_MAIL = (function(){ var v = ''; try{ v = (new URLSearchParams(location.search).get('via') || '').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 20); }catch(e){}
+  if(!v){ try{ v = sessionStorage.getItem('ap.src') || ''; }catch(e){} } return !!OWN_RE.exec(v); })();
+var U_ONCE = {}, U_SIZE = -1, U_TIERS = ['1', '2', '3-5', '6-10', '11-20', '21-50', '51+'];
+function trackU(name){ if(U_ONCE[name]) return; U_ONCE[name] = 1; track(name); if(!SELFTEST) track(name + (U_MAIL ? '.mail' : '.web')); }
+function uSize(n){
+  var t = n >= 51 ? 6 : n >= 21 ? 5 : n >= 11 ? 4 : n >= 6 ? 3 : n >= 3 ? 2 : n >= 2 ? 1 : n >= 1 ? 0 : -1, had = U_SIZE;
+  try{ var k = parseInt(localStorage.getItem('ap.usize'), 10); if(k > had) had = Math.min(k, 6); }catch(e){}   // another tab may have sent it
+  if(t <= had) return;
+  U_SIZE = t; try{ localStorage.setItem('ap.usize', String(t)); }catch(e){}
+  for(var i = had + 1; i <= t; i++) trackU('u-size-' + U_TIERS[i]);
+}
 /* r1 code S1: hits still waiting when the page goes away (closed, or off to checkout) are kept and sent on the next visit */
 var Q_T = 0;   // when the oldest hit in a saved queue was made (r2 N2: a re-saved queue keeps its first time)
 window.addEventListener('pagehide', function(){
@@ -645,7 +661,7 @@ window.addEventListener('pagehide', function(){
 });
 function takeSaved(){
   try{ var o = JSON.parse(localStorage.getItem('ap.q') || 'null'); localStorage.removeItem('ap.q');
-    if(o && Array.isArray(o.q) && Date.now() - o.t < 864e5 && GC_CODE && !SELFTEST){ Q_T = o.t; o.q.forEach(function(n){ if(typeof n === 'string' && /^[a-z0-9.-]{1,60}$/.test(n)) QUEUE.push(n); }); drain(); }   // r2 S9: drained right away
+    if(o && Array.isArray(o.q) && Date.now() - o.t < 864e5 && GC_CODE && !SELFTEST){ Q_T = o.t; o.q.forEach(function(n){ if(typeof n === 'string' && /^[a-z0-9.+-]{1,60}$/.test(n)) QUEUE.push(n); }); drain(); }   // r2 S9: drained right away
   }catch(e){}
 }
 takeSaved();
@@ -733,6 +749,7 @@ function ownEdit(){
   p.touched = Date.now();
   if(p.sample) return;
   trackEver('tool-start');
+  trackU('u-start'); if(!lsGet('ap.uday', '')) lsSet('ap.uday', today());   // u-return: the day this browser first had the person's own plan
   var last = Math.max(LAST_EDIT, +lsGet('ap.lastEdit', 0) || 0);
   if(last && Date.now() - last > 6 * 3600e3) trackEver('resumed');
   LAST_EDIT = Date.now(); lsSet('ap.lastEdit', LAST_EDIT);
@@ -746,8 +763,9 @@ function milestones(p){
   if(T.baseKnown) trackEver(v.base === 'scale' ? 'base-scale' : 'base-guess');
   if(n >= 1) trackEver('item-own');
   if(n >= 5) trackEver('items-5');
+  uSize(p.items.length);
   if(vs && T.baseKnown && n >= 5){
-    trackEver('full-check');
+    trackEver('full-check'); trackU('u-result');   // u-result = the full check (ratings + empty axle weights + 5 weighed items), reached by an edit in this tab
     var w = AX.worst(T);
     if(w === 'close' || w === 'over') trackEver('near-limit');
     if(w === 'over') trackEver('over-limit');
@@ -1281,7 +1299,7 @@ $('btnCsv').addEventListener('click', function(){
   p.items.forEach(function(it, i){ var w = AX.itemWeight(it), s = AX.split(w, it.x, v.wb);
     lines.push([i + 1, it.name, plainNum(AX.wOut(w, met), 1), posPhrase(p, it.x), plainNum(inVal(posShow(p, it.x)), 0), it.y > 0.5 ? 'left' : it.y < -0.5 ? 'right' : 'middle', plainNum(inVal(Math.abs(it.y)), 0), plainNum(AX.wOut(s.f, met), 1), plainNum(AX.wOut(s.r, met), 1), it.off ? 'no' : 'yes'].map(csvCell).join(',')); });
   download('axle-plan-' + today() + '.csv', lines.join('\r\n'), 'text/csv');
-  trackEver('csv-export');
+  trackEver('csv-export'); if(!p.sample && p.items.length) trackU('u-export');
 });
 function buildSheet(){
   var p = cur(); if(!p) return false;
@@ -1302,10 +1320,10 @@ function buildSheet(){
 }
 $('btnPrint').addEventListener('click', function(){
   var p = cur(); if(!buildSheet()) return;
-  if(!p.sample && weighted(p) >= 1 && AX.totals(p.veh, p.items).baseKnown) trackEver('print-sheet');   // r1 code S3: not on an empty plan
+  if(!p.sample && weighted(p) >= 1 && AX.totals(p.veh, p.items).baseKnown){ trackEver('print-sheet'); trackU('u-export'); }   // r1 code S3: not on an empty plan
   setTimeout(function(){ window.print(); }, 50);
 });
-window.addEventListener('beforeprint', function(){ if(buildSheet()) document.body.classList.add('printing'); });   // r2 S8: always the current numbers   // r1 code S5: Ctrl+P and the phone share sheet
+window.addEventListener('beforeprint', function(){ if(buildSheet()){ document.body.classList.add('printing'); var p = cur(); if(p && !p.sample && weighted(p) >= 1 && AX.totals(p.veh, p.items).baseKnown) trackU('u-export'); } });   // r2 S8: always the current numbers   // r1 code S5: Ctrl+P and the phone share sheet
 
 /* ---------- Pro ---------- */
 function renderPro(){
@@ -1315,7 +1333,7 @@ function renderPro(){
   $('freeN').textContent = FREE_ITEMS;
 }
 function proGate(why){
-  track('pro-limit');
+  track('pro-limit'); trackU('u-wall');
   try{ if($('cmpDlg').open) $('cmpDlg').close(); }catch(e){}
   $('proMsg').innerHTML = '<p class="note">' + esc(why) + ' is part of Pro.</p>';
   setTimeout(function(){ $('proSec').scrollIntoView({block: 'start'}); }, 50);
@@ -1387,6 +1405,7 @@ $('fileIn').addEventListener('change', function(){
     S = st; if(!cur() && S.plans.length) S.cur = S.plans[0].id;
     if(!save() && STORAGE_WORKS){ say('This browser is out of room for that backup.'); }
     track('restore'); renderAll(); say('Backup loaded.');
+    if(mine.length){ trackU('u-start'); if(!lsGet('ap.uday', '')) lsSet('ap.uday', today()); uSize(Math.max.apply(null, mine.map(function(p){ return p.items.length; }))); }
   };
   rd.readAsText(f); this.value = '';
 });
@@ -1407,6 +1426,10 @@ function renderAll(){
 }
 if(!STORAGE_WORKS) setSaveOk(false);
 fillPresets(); renderChips(); renderAll(); renderPro();
+/* u-return: this browser already had the person's own plan from an earlier day (before 12-06 there was no ap.uday: the last own edit stands in) */
+(function(){ if(!ownPlans().length) return; var d = lsGet('ap.uday', '');
+  if(!d && LAST_EDIT){ var t = new Date(LAST_EDIT); d = t.getFullYear() + '-' + ('0' + (t.getMonth() + 1)).slice(-2) + '-' + ('0' + t.getDate()).slice(-2); lsSet('ap.uday', d); }
+  if(d && d < today()) trackU('u-return'); })();
 window.addEventListener('resize', function(){ if(cur()) renderDraw(); });
 try{ window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function(){ if(cur()) renderCalc(); }); }catch(e){}
 window.addEventListener('afterprint', function(){ $('sheet').innerHTML = ''; document.body.classList.remove('printing'); });
