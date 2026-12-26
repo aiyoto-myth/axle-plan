@@ -36,27 +36,39 @@ body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 var(--body)
 a{color:var(--blue)}
 button,input,select,textarea{font:inherit;color:inherit}
 .hide{display:none!important}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.skip-link{position:absolute;left:-9999px;top:0;z-index:100;background:var(--ink);color:var(--paper);padding:12px 18px;font-weight:700;text-decoration:none;border-radius:0 0 8px 0}
+.skip-link:focus{left:0;outline:3px solid var(--yel);outline-offset:2px}
 .wrap{max-width:1180px;margin:0 auto;padding:0 16px}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-header.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0 4px}
-.brand{display:flex;align-items:center;gap:10px;font:800 26px/1 var(--disp);letter-spacing:.01em;color:var(--ink);text-decoration:none;text-transform:uppercase}
+header.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0 4px}
+header.top a:not(.brand){display:inline-flex;align-items:center;min-height:44px;padding:0 10px;font-weight:700}
+.brand{display:flex;align-items:center;gap:10px;min-height:44px;font:800 26px/1 var(--disp);letter-spacing:.01em;color:var(--ink);text-decoration:none;text-transform:uppercase}
 h1{font:800 clamp(40px,7.4vw,76px)/.95 var(--disp);text-transform:uppercase;letter-spacing:-.005em;margin:26px 0 14px;max-width:14ch}
 h2{font:800 30px/1.05 var(--disp);text-transform:uppercase;margin:0 0 10px}
 h3{font:700 17px/1.25 var(--body);margin:0}
 .lede{font-size:19px;max-width:60ch;margin:0 0 18px}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:9px 18px;border-radius:8px;border:2px solid var(--ink);background:var(--ink);color:var(--paper);font-weight:700;cursor:pointer;text-decoration:none;line-height:1.2}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:9px 18px;border-radius:8px;border:2px solid var(--ink);background:var(--ink);color:var(--paper);font-weight:700;cursor:pointer;text-decoration:none;line-height:1.2;transition:filter .14s ease,transform .1s ease}
+.btn:hover:not(:disabled){filter:brightness(.94)}
+.btn:active:not(:disabled){transform:translateY(1px)}
 .btn.ghost{background:transparent;color:var(--ink)}
+.btn.ghost:hover:not(:disabled){background:rgba(22,24,27,.06);filter:none}
+@media (prefers-color-scheme: dark){ .btn.ghost:hover:not(:disabled){background:rgba(241,237,228,.08)} }
 .btn.yel{background:var(--yel);border-color:var(--yel);color:#16181b}
-.btn.small{min-height:38px;padding:6px 12px;font-size:15px}
+.btn.small{min-height:44px;padding:8px 14px;font-size:15px}
 .btn:disabled{cursor:default;background:var(--line);border-color:var(--line);color:var(--ink)}
+.file-btn{position:relative;cursor:pointer}
+.file-btn:focus-within{outline:3px solid var(--blue);outline-offset:2px}
 :focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 section{margin:0 0 30px}
 .panel{background:var(--card);border:1.5px solid var(--line);border-radius:var(--r);padding:18px}
 .err{color:var(--red);font-weight:600}
-input[type=text],input[type=email],input[type=number],input:not([type]),select{border:1.5px solid var(--rule);border-radius:7px;padding:8px 9px;background:var(--card);min-height:42px;max-width:100%}
+input[type=text],input[type=email],input[type=number],input:not([type]),select{border:1.5px solid var(--rule);border-radius:7px;padding:8px 10px;background:var(--card);min-height:44px;max-width:100%}
+input::placeholder,textarea::placeholder{color:#555a61;opacity:1}
+@media (prefers-color-scheme: dark){ input::placeholder,textarea::placeholder{color:#a8b0ba;opacity:1} }
 input.bad{border-color:var(--red);background:var(--redbg)}
 input.num{width:110px;font-family:var(--mono);text-align:right}
-label.opt{display:inline-flex;gap:6px;align-items:center;min-height:36px;margin-right:14px}
+label.opt{display:inline-flex;gap:8px;align-items:center;min-height:44px;margin-right:14px;cursor:pointer}
 .unit{font-family:var(--mono);font-size:15px}
 
 /* the estimate warning: big on purpose (user 12-04: make it clear this is only an estimate) */
@@ -71,9 +83,9 @@ label.opt{display:inline-flex;gap:6px;align-items:center;min-height:36px;margin-
 
 /* the work area */
 .planbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;border-top:3px solid var(--ink);border-bottom:1.5px solid var(--line);padding:12px 0;margin:0 0 18px}
-.planbar .pn{font:800 26px/1.1 var(--disp);text-transform:uppercase;border:0;border-bottom:2px dashed var(--rule);background:transparent;min-height:40px;padding:2px 2px;width:min(420px,100%);border-radius:0}
+.planbar .pn{font:800 26px/1.1 var(--disp);text-transform:uppercase;border:0;border-bottom:2px dashed var(--rule);background:transparent;min-height:44px;padding:4px 2px;width:min(420px,100%);border-radius:0}
 .seg{display:inline-flex;border:2px solid var(--ink);border-radius:8px;overflow:hidden}
-.seg button{border:0;background:transparent;padding:6px 12px;min-height:36px;cursor:pointer;font-weight:700}
+.seg button{border:0;background:transparent;padding:8px 14px;min-height:44px;cursor:pointer;font-weight:700}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
 .step{display:flex;gap:12px;align-items:baseline;margin:0 0 10px}
 .step i{font:800 30px/1 var(--disp);font-style:normal;color:var(--paper);background:var(--ink);border-radius:6px;padding:2px 9px}
@@ -123,22 +135,22 @@ legend{font-weight:700;padding:0;margin:0 0 4px}
 .fine{font-family:var(--body);font-size:14px;margin:10px 0 0;border-top:1.5px dashed var(--line);padding-top:8px}
 
 /* items */
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px}
-.chip{border:1.5px solid var(--ink);background:var(--card);border-radius:999px;padding:4px 11px;min-height:36px;cursor:pointer;font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 12px}
+.chip{border:1.5px solid var(--ink);background:var(--card);border-radius:999px;padding:6px 13px;min-height:44px;cursor:pointer;font-size:15px}
 .items{display:grid;gap:8px}
-.it{display:grid;grid-template-columns:34px minmax(0,1fr);gap:4px 10px;background:var(--card);border:1.5px solid var(--line);border-radius:var(--r);padding:10px 12px}
+.it{display:grid;grid-template-columns:44px minmax(0,1fr);gap:4px 10px;background:var(--card);border:1.5px solid var(--line);border-radius:var(--r);padding:10px 12px}
 .it.cur{border-color:var(--ink);box-shadow:inset 5px 0 0 var(--yel)}
-.it.off{opacity:.72}
-.it .no{grid-row:span 2;font:800 22px/1 var(--disp);width:30px;height:30px;border-radius:50%;background:var(--asphalt);color:#fff;display:flex;align-items:center;justify-content:center;margin-top:6px;cursor:pointer}
+.it.off{opacity:.84;border-style:dashed}
+.it .no{grid-row:span 2;border:0;padding:0;font:800 20px/1 var(--disp);width:44px;height:44px;border-radius:50%;background:var(--asphalt);color:#fff;display:flex;align-items:center;justify-content:center;margin-top:2px;cursor:pointer}
 .it .r1,.it .r2{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
 .it .nmi{flex:1 1 180px;font-weight:700}
 .it .eff{font-family:var(--mono);font-size:14px}
-.it .del{margin-left:auto;border:1.5px solid var(--rule);background:transparent;border-radius:7px;min-width:38px;min-height:38px;cursor:pointer;font-size:16px}
+.it .del{margin-left:auto;border:1.5px solid var(--rule);background:transparent;border-radius:7px;min-width:44px;min-height:44px;cursor:pointer;font-size:16px}
 .it .r1 .lbl input.num,.it .r2 .lbl input.num{width:86px}
 .it .lbl{font-size:14px}
 .it .tw{font-family:var(--mono);font-size:14px}
 .more{margin:12px 0 0}
-.more summary{cursor:pointer;font-weight:700;min-height:36px}
+.more summary{cursor:pointer;font-weight:700;min-height:44px;padding:10px 0}
 
 .scaleck{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;margin:10px 0}
 table.cmp{border-collapse:collapse;font-family:var(--mono);font-size:15px;margin:8px 0;width:100%}
@@ -149,16 +161,21 @@ table.cmp th:first-child,table.cmp td:first-child{text-align:left;font-family:va
 /* mini bar at the bottom of the screen while working on a phone */
 .mini{position:sticky;bottom:0;z-index:5;display:none;gap:6px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:var(--asphalt);color:#fff;border-radius:10px 10px 0 0;font:700 15px/1.2 var(--mono);justify-content:space-around;margin-top:16px}
 .mini span{padding:3px 8px;border-radius:5px}
-.mini .close{background:var(--yel);color:#16181b} .mini .over{background:#e2453a;color:#fff}
+.mini .close{background:var(--yel);color:#16181b} .mini .over{background:#b3261e;color:#fff}
 
 /* Pro */
-#proSec{background:var(--asphalt);color:#f3efe6;border-radius:var(--r);padding:22px}
+#proSec{background:var(--asphalt);color:#f3efe6;border-radius:var(--r);border-top:4px solid var(--yel);padding:24px 22px}
 #proSec h2{color:#f3efe6}
 #proSec a{color:#ffd65a}
-#proSec ul{margin:8px 0 14px;padding-left:20px}
+#proSec ul{margin:8px 0 16px;padding-left:20px}
+#proSec li{margin:4px 0}
 #proSec .btn{background:var(--yel);color:#16181b;border-color:var(--yel)}
+#proSec #btnBuy{min-height:50px;padding:11px 22px;font-size:17px}
 #proSec .btn.ghost{background:transparent;color:#f3efe6;border-color:#f3efe6}
+#proSec .btn.ghost:hover:not(:disabled){background:rgba(243,239,230,.12)}
 #proSec input{background:#f3efe6;color:#16181b}
+#proSec input::placeholder{color:#4e535a;opacity:1}
+#proSec :focus-visible{outline-color:#ffd65a}
 #proSec .err{color:#ffb4a3}
 .note{background:#ffe9a3;color:#16181b;border-radius:8px;padding:8px 12px;font-weight:600}
 footer{border-top:1.5px solid var(--line);padding:18px 0 40px;font-size:15px}
@@ -193,13 +210,15 @@ dialog::backdrop{background:rgba(20,16,10,.55)}
 </style>
 </head>
 <body>
+<a class="skip-link" href="#main">Skip to main content</a>
 <div id="page">
 <div class="wrap">
 <header class="top">
   <a class="brand" href="./"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect x="1" y="9" width="32" height="14" rx="3" fill="#f2b705" stroke="#16181b" stroke-width="2"/><rect x="5" y="20" width="7" height="9" rx="2" fill="#16181b"/><rect x="22" y="20" width="7" height="9" rx="2" fill="#16181b"/><path d="M8.5 4v6M25.5 4v6" stroke="#16181b" stroke-width="2.5"/><path d="M5 4h7M22 4h7" stroke="#16181b" stroke-width="2.5"/></svg>Axle Plan</a>
-  <a href="#proSec" style="font-weight:700">Pro</a>
+  <a href="#proSec">Pro</a>
 </header>
 
+<main id="main" tabindex="-1">
 <section class="hero" id="hero">
   <div>
     <h1>Know what each axle carries before you build.</h1>
@@ -293,7 +312,7 @@ dialog::backdrop{background:rgba(20,16,10,.55)}
       <h3 style="margin:0">Add what you'll carry</h3>
       <div class="chips" id="chips"></div>
       <div class="items" id="items"></div>
-      <div class="row" style="margin-top:10px"><button type="button" class="btn small" id="addItem">Add an item</button><span id="itemCount"></span></div>
+      <div class="row" style="margin-top:10px"><button type="button" class="btn small" id="addItem">Add an item</button><span id="itemCount" aria-live="polite"></span></div>
     </div>
     <div class="wtick">
       <div class="ticket" id="ticket" aria-live="polite"></div>
@@ -307,7 +326,7 @@ dialog::backdrop{background:rgba(20,16,10,.55)}
       <label class="fld"><span>Front axle on the scale</span><span class="in"><input class="num" id="scF" inputmode="decimal"><span class="unit" data-u="w"></span></span></label>
       <label class="fld"><span>Rear axle on the scale</span><span class="in"><input class="num" id="scR" inputmode="decimal"><span class="unit" data-u="w"></span></span></label>
     </div>
-    <div id="scOut"></div>
+    <div id="scOut" aria-live="polite"></div>
     <div class="row" style="margin-top:14px"><button type="button" class="btn" id="btnPrint">Print a sheet for the scale</button><button type="button" class="btn ghost" id="btnCsv">Export the list (CSV)</button><button type="button" class="btn ghost" id="btnCmp">Compare plans</button></div>
   </div>
   <div class="mini" id="mini" aria-hidden="true"></div>
@@ -335,10 +354,11 @@ dialog::backdrop{background:rgba(20,16,10,.55)}
   <p style="margin:0 0 8px"><b>Know someone planning a build on a spreadsheet?</b> Send them the page. It works the same for them, and their plan stays on their own device.</p>
   <button type="button" class="btn small ghost" id="btnShare">Copy a link to send them</button>
 </section>
+</main>
 
 <footer>
   <div class="row" style="justify-content:space-between">
-    <div class="row"><button type="button" class="btn small ghost" id="btnBackup">Save a backup file</button><label class="btn small ghost" for="fileIn" style="cursor:pointer">Load a backup</label><input type="file" id="fileIn" accept=".json,application/json" class="hide"></div>
+    <div class="row"><button type="button" class="btn small ghost" id="btnBackup">Save a backup file</button><label class="btn small ghost file-btn" for="fileIn">Load a backup<input type="file" id="fileIn" accept=".json,application/json" class="sr-only"></label></div>
     <span>Plans are kept in this browser. Nothing is uploaded.</span>
   </div>
   <p style="margin:14px 0 0">How it works: each item's weight is shared between the axles by where it sits along the wheelbase (weight × distance from the front axle ÷ wheelbase goes on the rear axle, the rest on the front). Weight ahead of the front axle takes load off the rear; weight behind the rear axle, like a hitch rack, takes load off the front. It doesn't check tyres, hitch ratings, towing, braking, handling or the law where you drive. All tools at <a href="https://samsbench.com/">samsbench.com</a>.</p>
@@ -930,7 +950,7 @@ function itemRow(p, it, i){
     : '<label class="lbl">Weight <input class="num w" inputmode="decimal" value="' + (it.w > 0 ? plainNum(AX.wOut(it.w, met), 0) : '') + '" aria-label="Weight"> ' + uW() + '</label>';
   var side = it.y > 0.5 ? 'L' : it.y < -0.5 ? 'R' : 'C', pp = posParts(p, it.x);
   return '<div class="it' + (it.id === SEL ? ' cur' : '') + (it.off ? ' off' : '') + '" data-id="' + it.id + '">' +
-    '<span class="no" title="Show it on the drawing">' + (i + 1) + '</span>' +
+    '<button type="button" class="no" title="Show it on the drawing" aria-label="Show item ' + (i + 1) + ' on the drawing">' + (i + 1) + '</button>' +
     '<div class="r1"><input class="nmi" maxlength="60" placeholder="What is it?" value="' + esc(it.name) + '" aria-label="Item name">' + wpart +
       '<button type="button" class="del" aria-label="Remove ' + esc(it.name || 'this item') + '" title="Remove">✕</button></div>' +
     '<div class="r2"><label class="lbl">At <input class="num x" inputmode="decimal" value="' + plainNum(inVal(pp.n), 0) + '" aria-label="Distance"> ' + uD() + '</label>' + dirSelect(p, pp.dir) +
@@ -1046,7 +1066,7 @@ function renderDraw(){
     svg.push('<g class="mk" data-id="' + it.id + '" transform="translate(' + it.x.toFixed(1) + ' ' + y.toFixed(1) + ')" tabindex="0" role="button" aria-label="' + esc((i + 1) + '. ' + (it.name || 'Item') + ', ' + posPhrase(p, it.x)) + '">' +
       '<circle r="' + (r + 7) + '" fill="none" pointer-events="all"/>' +
       '<circle r="' + r.toFixed(1) + '" fill="' + (it.off ? C('--card') : sel ? C('--yel') : C('--asphalt')) + '" stroke="' + C('--ink') + '" stroke-width="' + (sel ? 2.4 : 1.2) + '"' + (it.off ? ' stroke-dasharray="3 2"' : '') + '/>' +
-      '<text y="3" font-size="8.5" font-weight="800" text-anchor="middle" fill="' + (it.off || sel ? '#16181b' : '#ffffff') + '" pointer-events="none">' + (i + 1) + '</text></g>');
+      '<text y="3" font-size="8.5" font-weight="800" text-anchor="middle" fill="' + (sel ? '#16181b' : it.off ? C('--ink') : '#ffffff') + '" pointer-events="none">' + (i + 1) + '</text></g>');
   });
   $('draw').innerHTML = svg.join('');
   var leg = ['<span>Drag a number to move it. Seen from above: front on the left, the vehicle\'s left side at the bottom. Ruler: ' + uD() + ' from the ' + (v.ref === 'rear' ? 'rear' : 'front') + ' axle.</span>'];
@@ -1225,7 +1245,7 @@ function renderScale(T){
   if(document.activeElement !== $('scR')) $('scR').value = sc && sc.r ? plainNum(AX.wOut(sc.r, MET()), 0) : '';
   if(!sc || !(v.wb > 0) || !T.baseKnown){ out.innerHTML = sc && !T.baseKnown ? '<p>Add the empty axle weights in step 1 to compare.</p>' : ''; return; }
   var g = geo(p), r = AX.residual({f: T.f, r: T.r}, sc, v.wb, -g.foh, g.wb + g.roh), rows = [['Front axle', T.f, sc.f], ['Rear axle', T.r, sc.r], ['Whole vehicle', T.t, sc.f + sc.r]];
-  var h = ['<div class="tblwrap"><table class="cmp"><tr><th></th><th>Plan</th><th>Scale</th><th>Difference</th></tr>' + rows.map(function(x){ return '<tr><td>' + x[0] + '</td><td>' + showW(x[1]) + '</td><td>' + showW(x[2]) + '</td><td>' + signed(x[2] - x[1]) + ' ' + uW() + '</td></tr>'; }).join('') + '</table></div>'];
+  var h = ['<div class="tblwrap" tabindex="0"><table class="cmp"><thead><tr><th scope="col">Load</th><th scope="col">Plan</th><th scope="col">Scale</th><th scope="col">Difference</th></tr></thead><tbody>' + rows.map(function(x){ return '<tr><th scope="row">' + x[0] + '</th><td>' + showW(x[1]) + '</td><td>' + showW(x[2]) + '</td><td>' + signed(x[2] - x[1]) + ' ' + uW() + '</td></tr>'; }).join('') + '</tbody></table></div>'];
   var split = Math.abs(r.dF) > Math.max(40, T.t * 0.005) ? ' The front axle is ' + fw(Math.abs(r.dF)) + (r.dF > 0 ? ' heavier' : ' lighter') + ' than planned and the rear ' + fw(Math.abs(r.dR)) + (r.dR > 0 ? ' heavier' : ' lighter') + '.' : '';
   if(T.guess) h.push('<p>Most of the difference is probably the guessed empty weight in step 1. You can work the empty axle weights out from this ticket instead (ticket minus everything on the list), as long as the vehicle was loaded exactly as the list says.</p><button type="button" class="btn small" id="scBase">Use this ticket for the empty weights</button>');
   else if(Math.abs(r.dW) < Math.max(20, T.t * 0.01)) h.push('<p>The plan is within ' + fw(Math.abs(r.dW)) + ' of the scale on the whole vehicle.' + (split ? split + ' Something sits further ' + (r.dF > 0 ? 'forward' : 'back') + ' than the plan says.' : '') + '</p>');
@@ -1314,8 +1334,8 @@ $('btnCmp').addEventListener('click', function(){
   if(!own.length){
     $('cmpBody').innerHTML = '<p>Start your own plan and copy it to compare layouts side by side.</p>';
   } else {
-    var rows = own.map(function(p){ var T = AX.totals(p.veh, p.items); return '<tr><td>' + esc(p.name) + '</td>' + (p.veh.wb > 0 && T.baseKnown ? cell(T.f, p.veh.gawrF, T.near) + cell(T.r, p.veh.gawrR, T.near) + cell(T.t, p.veh.gvwr, T.near) : '<td colspan="3">Needs the wheelbase and empty weights</td>') + '</tr>'; });
-    $('cmpBody').innerHTML = '<table class="cmp"><tr><th>Plan</th><th>Front (' + uW() + ')</th><th>Rear (' + uW() + ')</th><th>Total (' + uW() + ')</th></tr>' + rows.join('') + '</table>' + (own.length < 2 ? '<p style="margin:8px 0 0;font-size:15px">Use "Copy to try another layout" above to add a second plan to compare.</p>' : '');
+    var rows = own.map(function(p){ var T = AX.totals(p.veh, p.items); return '<tr><th scope="row">' + esc(p.name) + '</th>' + (p.veh.wb > 0 && T.baseKnown ? cell(T.f, p.veh.gawrF, T.near) + cell(T.r, p.veh.gawrR, T.near) + cell(T.t, p.veh.gvwr, T.near) : '<td colspan="3">Needs the wheelbase and empty weights</td>') + '</tr>'; });
+    $('cmpBody').innerHTML = '<table class="cmp"><thead><tr><th scope="col">Plan</th><th scope="col">Front (' + uW() + ')</th><th scope="col">Rear (' + uW() + ')</th><th scope="col">Total (' + uW() + ')</th></tr></thead><tbody>' + rows.join('') + '</tbody></table>' + (own.length < 2 ? '<p style="margin:8px 0 0;font-size:15px">Use "Copy to try another layout" above to add a second plan to compare.</p>' : '');
   }
   trackEver('compare-view');
   try{ $('cmpDlg').showModal(); }catch(e){ $('cmpDlg').setAttribute('open', ''); }
@@ -1344,11 +1364,11 @@ function buildSheet(){
   var h = ['<h1>Axle Plan · ' + esc(p.name) + '</h1>',
     '<p>' + esc(new Date().toLocaleDateString('en-US', {month: 'long', day: 'numeric', year: 'numeric'})) + ' · ' + esc(AX.preset(v.preset).id === 'other' ? 'Wheelbase ' + fd(v.wb) : AX.preset(v.preset).name) + ' · weights in ' + uW() + '</p>',
     '<div class="box"><b>An estimate, not a weighing.</b> Arithmetic on the numbers typed into the plan. The vehicle\'s ratings and the scale ticket are what count.</div>',
-    '<table><tr><th></th><th>Plan</th><th>Rating</th><th>Used</th><th>Scale says</th></tr>' + (T.baseKnown ? row('Front axle', T.f, v.gawrF) + row('Rear axle', T.r, v.gawrR) + row('Whole vehicle', T.t, v.gvwr) : '<tr><td colspan="5">Empty axle weights not entered</td></tr>') + '</table>',
+    '<table><thead><tr><th scope="col">Load</th><th scope="col">Plan</th><th scope="col">Rating</th><th scope="col">Used</th><th scope="col">Scale says</th></tr></thead><tbody>' + (T.baseKnown ? row('Front axle', T.f, v.gawrF) + row('Rear axle', T.r, v.gawrR) + row('Whole vehicle', T.t, v.gvwr) : '<tr><td colspan="5">Empty axle weights not entered</td></tr>') + '</tbody></table>',
     (T.baseKnown ? (function(){ var w = AX.worst(T), m = []; if(w === 'over') m.push('Over a rating on these numbers.'); else if(w === 'close') m.push('Within ' + Math.round((1 - T.near) * 100) + '% of a rating.'); if(T.frontLight) m.push('The front axle carries less than when empty.'); if(T.guess) m.push('Empty axle weights are a guess from the curb weight.'); return m.length ? '<p class="box"><b>' + m.join(' ') + '</b></p>' : ''; })() : '') +
     '<p>Empty vehicle: front ' + (T.baseKnown ? showW(T.baseF) + ', rear ' + showW(T.baseR) + (T.guess ? ' (guessed from curb weight)' : ' (scale ticket)') : '–') + '.</p>',
-    '<table><tr><th>#</th><th>Item</th><th>Weight</th><th>Where</th><th>Front</th><th>Rear</th></tr>' +
-      p.items.map(function(it, i){ var w = AX.itemWeight(it), s = AX.split(w, it.x, v.wb); return '<tr><td>' + (i + 1) + '</td><td style="text-align:left">' + esc(it.name || 'Item') + (it.off ? ' (not in the load)' : '') + '</td><td>' + showW(w) + '</td><td>' + esc(posPhrase(p, it.x)) + '</td><td>' + (it.off ? '' : showW(s.f)) + '</td><td>' + (it.off ? '' : showW(s.r)) + '</td></tr>'; }).join('') + '</table>',
+    '<table><thead><tr><th scope="col">#</th><th scope="col">Item</th><th scope="col">Weight</th><th scope="col">Where</th><th scope="col">Front</th><th scope="col">Rear</th></tr></thead><tbody>' +
+      p.items.map(function(it, i){ var w = AX.itemWeight(it), s = AX.split(w, it.x, v.wb); return '<tr><td>' + (i + 1) + '</td><td style="text-align:left">' + esc(it.name || 'Item') + (it.off ? ' (not in the load)' : '') + '</td><td>' + showW(w) + '</td><td>' + esc(posPhrase(p, it.x)) + '</td><td>' + (it.off ? '' : showW(s.f)) + '</td><td>' + (it.off ? '' : showW(s.r)) + '</td></tr>'; }).join('') + '</tbody></table>',
     '<p>At a truck-stop scale: front wheels on the first platform, rear wheels on the second. Load it as the plan says (water, people, gear).</p>',
     '<p style="font-size:9pt">samsbench.com/axle-plan</p>'];
   $('sheet').innerHTML = h.join('');
