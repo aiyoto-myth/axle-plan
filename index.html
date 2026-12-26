@@ -89,7 +89,7 @@ label.opt{display:inline-flex;gap:8px;align-items:center;min-height:44px;margin-
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
 .step{display:flex;gap:12px;align-items:baseline;margin:0 0 10px}
 .step i{font:800 30px/1 var(--disp);font-style:normal;color:var(--paper);background:var(--ink);border-radius:6px;padding:2px 9px}
-.samplebar{background:var(--amberbg);color:var(--ink);border:1.5px solid var(--amber);border-radius:8px;padding:10px 14px;margin:0 0 14px;font-weight:600}
+.samplebar{background:var(--amberbg);color:var(--ink);border:1.5px solid var(--amber);border-radius:8px;padding:10px 14px;margin:0 0 14px;font-weight:600;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 
 .vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px 18px}
 .fld{display:flex;flex-direction:column;gap:4px}
@@ -256,11 +256,11 @@ dialog::backdrop{background:rgba(20,16,10,.55)}
       <div class="seg" role="group" aria-label="Units"><button type="button" id="uUS" aria-pressed="true">lb · in</button><button type="button" id="uMet" aria-pressed="false">kg · mm</button></div>
     </div>
   </div>
-  <div class="samplebar hide" id="sampleBar">This is the sample van with made-up numbers, to show how it works. Drag things around. <button type="button" class="btn small" id="sampleToMine" style="margin-left:6px">Start my own plan</button> <button type="button" class="btn small ghost" id="sampleClear" style="margin-left:4px">Close sample</button></div>
+  <div class="samplebar hide" id="sampleBar"><span>This is the sample van with made-up numbers, to show how it works. Drag things around.</span><span class="row"><button type="button" class="btn small" id="sampleToMine">Start my own plan</button><button type="button" class="btn small ghost" id="sampleClear">Close sample</button></span></div>
 
   <div class="step"><i>1</i><h2>Your vehicle</h2></div>
   <div class="panel" id="vehPanel">
-    <p class="samplebar hide" id="vehLock" style="margin:0 0 12px">The sample's vehicle numbers are fixed. Your own vehicle goes in your own plan: <button type="button" class="btn small" id="vehLockMine">Start my own plan</button></p>
+    <p class="samplebar hide" id="vehLock" style="margin:0 0 12px"><span>The sample's vehicle numbers are fixed. Your own vehicle goes in your own plan:</span><button type="button" class="btn small" id="vehLockMine">Start my own plan</button></p>
     <div class="vgrid">
       <label class="fld"><span>Vehicle</span><select id="vPreset"></select></label>
       <label class="fld"><span>Wheelbase</span><span class="in"><input class="num" data-k="wb" data-t="d" inputmode="decimal"><span class="unit" data-u="d"></span></span><small>Centre of the front wheel to centre of the rear wheel. A preset fills it in from the maker's spec: check it against your owner's manual.</small></label>
@@ -756,7 +756,8 @@ function showW(lb){ return AX.fmt(AX.wOut(lb, MET())); }
 function showD(inch){ return AX.fmt(AX.dOut(inch, MET())); }
 function fw(lb){ return showW(lb) + ' ' + uW(); }
 function fd(inch){ return showD(Math.abs(inch)) + ' ' + uD(); }
-function signed(lb){ var s = showW(Math.abs(lb)); return (lb < -0.5 ? '−' : '+') + s; }
+function shownW(lb){ return Math.round(AX.wOut(Math.abs(lb), MET())); }
+function signed(lb){ var v = AX.wOut(lb, MET()), r = Math.round(v); return (r < 0 ? '−' : '+') + AX.fmt(Math.abs(r)); }
 var FOOT = function(){ return MET() ? 300 / AX.MM_PER_IN : 12; };   // the "move it" step: 1 ft or 30 cm
 var FOOTW = function(){ return MET() ? '30 cm' : '1 ft'; };
 function inVal(inch){ return AX.dOut(inch, MET()); }
@@ -1156,9 +1157,9 @@ function renderNumbers(){
     var n = [];
     n.push('<p>Your build adds <b>' + fw(T.addT) + '</b>: ' + signed(T.addF) + ' ' + uW() + ' on the front, ' + signed(T.addR) + ' ' + uW() + ' on the rear.</p>');
     if(T.t > 0) n.push('<p>Front axle share: ' + Math.round(T.frontShare * 100) + '% loaded' + (T.baseF + T.baseR > 0 ? ' (' + Math.round(T.baseF / (T.baseF + T.baseR) * 100) + '% empty)' : '') + '.</p>');
-    if(T.liftFront > 0.5) n.push('<p>Weight behind the rear axle takes ' + fw(T.liftFront) + ' off the front axle.</p>');
-    if(T.liftRear > 0.5) n.push('<p>Weight ahead of the front axle takes ' + fw(T.liftRear) + ' off the rear axle.</p>');
-    if(T.addT > 0 && Math.abs(T.sideY) >= 0.5) n.push('<p>The added weight sits ' + fd(T.sideY) + ' ' + (T.sideY > 0 ? 'left' : 'right') + ' of the middle' + (isFinite(T.sideDiff) && Math.abs(T.sideDiff) >= 1 ? ': the ' + (T.sideDiff > 0 ? 'left' : 'right') + ' wheels carry about ' + fw(Math.abs(T.sideDiff)) + ' more than the other side' : '') + '.</p>');
+    if(T.liftFront > 0 && shownW(T.liftFront) >= 1) n.push('<p>Weight behind the rear axle takes ' + fw(T.liftFront) + ' off the front axle.</p>');
+    if(T.liftRear > 0 && shownW(T.liftRear) >= 1) n.push('<p>Weight ahead of the front axle takes ' + fw(T.liftRear) + ' off the rear axle.</p>');
+    if(T.addT > 0 && Math.abs(T.sideY) >= 0.5) n.push('<p>The added weight sits ' + fd(T.sideY) + ' ' + (T.sideY > 0 ? 'left' : 'right') + ' of the middle' + (isFinite(T.sideDiff) && shownW(T.sideDiff) >= 1 ? ': the ' + (T.sideDiff > 0 ? 'left' : 'right') + ' wheels carry about ' + fw(Math.abs(T.sideDiff)) + ' more than the other side' : '') + '.</p>');
     h.push('<div class="tnote">' + n.join('') + '</div>');
     var w = AX.worst(T), names = [];
     [['front axle', T.sF], ['rear axle', T.sR], ['whole vehicle (GVWR)', T.sT]].forEach(function(x){ if(x[1] === w) names.push(x[0]); });
@@ -1245,7 +1246,7 @@ function renderScale(T){
   if(document.activeElement !== $('scR')) $('scR').value = sc && sc.r ? plainNum(AX.wOut(sc.r, MET()), 0) : '';
   if(!sc || !(v.wb > 0) || !T.baseKnown){ out.innerHTML = sc && !T.baseKnown ? '<p>Add the empty axle weights in step 1 to compare.</p>' : ''; return; }
   var g = geo(p), r = AX.residual({f: T.f, r: T.r}, sc, v.wb, -g.foh, g.wb + g.roh), rows = [['Front axle', T.f, sc.f], ['Rear axle', T.r, sc.r], ['Whole vehicle', T.t, sc.f + sc.r]];
-  var h = ['<div class="tblwrap" tabindex="0"><table class="cmp"><thead><tr><th scope="col">Load</th><th scope="col">Plan</th><th scope="col">Scale</th><th scope="col">Difference</th></tr></thead><tbody>' + rows.map(function(x){ return '<tr><th scope="row">' + x[0] + '</th><td>' + showW(x[1]) + '</td><td>' + showW(x[2]) + '</td><td>' + signed(x[2] - x[1]) + ' ' + uW() + '</td></tr>'; }).join('') + '</tbody></table></div>'];
+  var h = ['<div class="tblwrap" tabindex="0" role="region" aria-label="Plan vs scale comparison"><table class="cmp"><thead><tr><th scope="col">Load</th><th scope="col">Plan</th><th scope="col">Scale</th><th scope="col">Difference</th></tr></thead><tbody>' + rows.map(function(x){ return '<tr><th scope="row">' + x[0] + '</th><td>' + showW(x[1]) + '</td><td>' + showW(x[2]) + '</td><td>' + signed(x[2] - x[1]) + ' ' + uW() + '</td></tr>'; }).join('') + '</tbody></table></div>'];
   var split = Math.abs(r.dF) > Math.max(40, T.t * 0.005) ? ' The front axle is ' + fw(Math.abs(r.dF)) + (r.dF > 0 ? ' heavier' : ' lighter') + ' than planned and the rear ' + fw(Math.abs(r.dR)) + (r.dR > 0 ? ' heavier' : ' lighter') + '.' : '';
   if(T.guess) h.push('<p>Most of the difference is probably the guessed empty weight in step 1. You can work the empty axle weights out from this ticket instead (ticket minus everything on the list), as long as the vehicle was loaded exactly as the list says.</p><button type="button" class="btn small" id="scBase">Use this ticket for the empty weights</button>');
   else if(Math.abs(r.dW) < Math.max(20, T.t * 0.01)) h.push('<p>The plan is within ' + fw(Math.abs(r.dW)) + ' of the scale on the whole vehicle.' + (split ? split + ' Something sits further ' + (r.dF > 0 ? 'forward' : 'back') + ' than the plan says.' : '') + '</p>');
@@ -1342,9 +1343,10 @@ $('btnCmp').addEventListener('click', function(){
 });
 $('cmpClose').addEventListener('click', function(){ try{ $('cmpDlg').close(); }catch(e){ $('cmpDlg').removeAttribute('open'); } });
 function download(name, text, type){
-  var blob = new Blob([text], {type: type}), a = document.createElement('a');
-  a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click();
-  setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  var blob = new Blob([text], {type: type}), url = URL.createObjectURL(blob), a = document.createElement('a');
+  a.href = url; a.download = name; a.hidden = true; a.setAttribute('aria-hidden', 'true'); a.tabIndex = -1;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 500);
 }
 function csvCell(s){ s = String(s == null ? '' : s); if(/^[\s]*[=+\-@\t\r]/.test(s) && !/^-?\d+(\.\d+)?$/.test(s.trim())) s = "'" + s;   /* r1 code S6: a plain negative number stays a number */ return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }
 $('btnCsv').addEventListener('click', function(){
