@@ -700,8 +700,13 @@ function trackNow(name){
   }catch(e){}
 }
 /* someone is really here (a mail scanner that renders the page never presses, wheels or touches anything) */
-var HUMAN = false, onHuman = [];
-['pointerdown', 'keydown', 'touchstart', 'touchmove', 'wheel'].forEach(function(t){ window.addEventListener(t, function(){ if(HUMAN) return; HUMAN = true; onHuman.splice(0).forEach(function(f){ f(); }); }, {capture: true, passive: true}); });
+var HUMAN = false, onHuman = [], HUMAN_EVS = ['pointerdown', 'keydown', 'touchstart', 'touchmove', 'wheel'];
+function onFirstHuman(){
+  if(HUMAN) return; HUMAN = true;
+  HUMAN_EVS.forEach(function(t){ window.removeEventListener(t, onFirstHuman, true); });
+  onHuman.splice(0).forEach(function(f){ f(); });
+}
+HUMAN_EVS.forEach(function(t){ window.addEventListener(t, onFirstHuman, {capture: true, passive: true}); });
 
 /* ---------- state ---------- */
 function lsGet(k, d){ try{ var t = localStorage.getItem(k); return t ? JSON.parse(t) : d; }catch(e){ return d; } }
@@ -738,7 +743,7 @@ function recheckPro(){
       else { PRO = {}; try{ localStorage.removeItem(PROKEY); }catch(e){} track('pro-lapsed'); renderPro(); renderAll(); }
     }).catch(function(){}); }catch(e){}
 }
-var SAVE_OK = true, STORAGE_WORKS = lsSet('ap.probe', 1);
+var SAVE_OK = true, STORAGE_WORKS = (function(){ try{ localStorage.setItem('ap.probe', '1'); localStorage.removeItem('ap.probe'); return true; }catch(e){ return false; } })();
 function setSaveOk(ok){ SAVE_OK = ok; $('noSave').classList.toggle('hide', ok); return ok; }
 function save(){ return setSaveOk(lsSet(KEY, S)); }
 function find(id){ for(var i = 0; i < S.plans.length; i++) if(S.plans[i].id === id) return S.plans[i]; return null; }
@@ -776,7 +781,7 @@ function samplePlan(){
             it('Bed platform and mattress', 180, 160, -14), it('Garage gear under the bed', 260, 172, 16), it('Roof rack', 75, 88, -6), it('Solar panels (3)', 135, 108, -6),
             it('Clothes and food', 120, 66, 8), it('Bikes on a hitch rack', 130, 218, 0)]});
 }
-function openPlan(id){ S.cur = id; save(); SEL = ''; renderAll(); }
+function openPlan(id){ DRAG = null; S.cur = id; save(); SEL = ''; renderAll(); }
 /* r1 code S4: "came back" is per browser, from the last real edit of any own plan (not from switching plans, not from just pressing Start) */
 var LAST_EDIT = +lsGet('ap.lastEdit', 0) || 0;
 
@@ -864,15 +869,16 @@ $('vehPanel').addEventListener('change', function(e){
   renderItems(); renderCalc();
 });
 $('vPreset').addEventListener('change', function(){
-  var p = cur(), pr = AX.preset(this.value), old = {wb: p.veh.wb, roh: p.veh.roh};
+  var p = cur(); if(!p) return;
+  var pr = AX.preset(this.value), old = {wb: p.veh.wb, roh: p.veh.roh};
   p.veh.preset = pr.id;
   if(pr.wb){ p.veh.wb = pr.wb; p.veh.foh = pr.foh; p.veh.roh = pr.roh; p.veh.width = pr.width; rebase(p, old); }
   ownEdit(); save(); renderVeh(); renderItems(); renderCalc();
 });
-$('vAboard').addEventListener('change', function(){ var p = cur(); p.veh.aboard = this.value; ownEdit(); save(); renderCalc(); });
-$('vCurbKind').addEventListener('change', function(){ var p = cur(); p.veh.curbKind = this.value; ownEdit(); save(); renderCalc(); });
-$('vRef').addEventListener('change', function(){ var p = cur(); p.veh.ref = this.value === 'rear' ? 'rear' : 'front'; if(p.veh.ref === 'rear' && !p.sample) trackEver('ref-rear'); ownEdit(); save(); renderItems(); renderCalc(); });
-Array.prototype.forEach.call(document.querySelectorAll('input[name=base]'), function(r){ r.addEventListener('change', function(){ var p = cur(); p.veh.base = this.value === 'scale' ? 'scale' : 'guess'; ownEdit(); save(); renderVeh(); renderCalc(); }); });
+$('vAboard').addEventListener('change', function(){ var p = cur(); if(!p) return; p.veh.aboard = this.value; ownEdit(); save(); renderCalc(); });
+$('vCurbKind').addEventListener('change', function(){ var p = cur(); if(!p) return; p.veh.curbKind = this.value; ownEdit(); save(); renderCalc(); });
+$('vRef').addEventListener('change', function(){ var p = cur(); if(!p) return; p.veh.ref = this.value === 'rear' ? 'rear' : 'front'; if(p.veh.ref === 'rear' && !p.sample) trackEver('ref-rear'); ownEdit(); save(); renderItems(); renderCalc(); });
+Array.prototype.forEach.call(document.querySelectorAll('input[name=base]'), function(r){ r.addEventListener('change', function(){ var p = cur(); if(!p) return; p.veh.base = this.value === 'scale' ? 'scale' : 'guess'; ownEdit(); save(); renderVeh(); renderCalc(); }); });
 
 /* a new wheelbase (or tail): positions typed from the rear axle keep their distance to it; things hung off the back
    (hitch rack, spare wheel) follow the tail; positions typed from the front axle stay. Says what moved. (r1 S7, r2 M3/S6/N7) */
@@ -1110,16 +1116,17 @@ $('draw').addEventListener('pointermove', function(e){
 });
 function endDrag(e){
   if(!DRAG || (e && e.pointerId !== DRAG.pid)) return;
+  if(e) try{ $('draw').releasePointerCapture(e.pointerId); }catch(err){}
   var d = DRAG; DRAG = null;
   if(PENDING_SYNC){   // another tab saved during the drag: take its state, then put this move on top (r1 code S8)
     PENDING_SYNC = false; var st = loadState();
     if(st){ var mine = S.cur; S = st; if(find(mine)) S.cur = mine; var p0 = cur(); if(p0) p0.items.forEach(function(it){ if(it.id === d.id){ it.x = d.it.x; it.y = d.it.y; } }); renderItems(); }
   }
-  if(d.moved){ var p = cur(); if(p.sample) trackEver('sample-drag'); else trackEver('drag-move'); ownEdit(); save(); }
+  if(d.moved){ var p = cur(); if(p){ if(p.sample) trackEver('sample-drag'); else trackEver('drag-move'); ownEdit(); save(); } }
   renderItems(); renderCalc();
 }
 $('draw').addEventListener('pointerup', endDrag);
-$('draw').addEventListener('pointercancel', function(e){ if(DRAG && e.pointerId === DRAG.pid){ DRAG.it.x = DRAG.x0; DRAG.it.y = DRAG.y0; DRAG.moved = false; DRAG = null; renderItems(); renderCalc(); if(PENDING_SYNC) syncFromStorage(); } });
+$('draw').addEventListener('pointercancel', function(e){ if(DRAG && e.pointerId === DRAG.pid){ try{ $('draw').releasePointerCapture(e.pointerId); }catch(err){} DRAG.it.x = DRAG.x0; DRAG.it.y = DRAG.y0; DRAG.moved = false; DRAG = null; renderItems(); renderCalc(); if(PENDING_SYNC) syncFromStorage(); } });
 $('draw').addEventListener('keydown', function(e){
   var g = e.target.closest && e.target.closest('.mk'); if(!g) return;
   var p = cur(), it = null; p.items.forEach(function(x){ if(x.id === g.dataset.id) it = x; }); if(!it) return;
@@ -1286,7 +1293,7 @@ function renderBar(){
   $('planDel').classList.toggle('hide', p.sample);
   $('btnCmp').classList.toggle('hide', own.length < 2 && !isPro());
 }
-$('planName').addEventListener('input', function(){ var p = cur(); p.name = this.value.slice(0, 80) || 'My build'; ownEdit(); save(); });
+$('planName').addEventListener('input', function(){ var p = cur(); if(!p) return; p.name = this.value.slice(0, 80) || 'My build'; ownEdit(); save(); });
 $('planName').addEventListener('change', function(){ renderBar(); });
 $('planPick').addEventListener('change', function(){ openPlan(this.value); });
 function canNewPlan(){ if(isPro() || ownPlans().length < FREE_PLANS) return true; proGate('A second plan'); return false; }
@@ -1304,7 +1311,7 @@ $('sampleClear').addEventListener('click', function(){
   SEL = ''; save(); renderAll(); say('Sample closed.');
 });
 $('planCopy').addEventListener('click', function(){
-  var p = cur(); if(!canNewPlan()) return;
+  var p = cur(); if(!p || !canNewPlan()) return;
   var c = AX.cleanPlan(JSON.parse(JSON.stringify(p))); c.id = newId('p'); c.name = (p.name + ' (copy)').slice(0, 80); c.items.forEach(function(it){ it.id = newId('i'); }); c.scale = null;
   S.plans.push(c); trackEver('plan-copy'); openPlan(c.id); say('Copied. Move things around in this one and compare.');
 });
@@ -1346,12 +1353,13 @@ function download(name, text, type){
   var blob = new Blob([text], {type: type}), url = URL.createObjectURL(blob), a = document.createElement('a');
   a.href = url; a.download = name; a.hidden = true; a.setAttribute('aria-hidden', 'true'); a.tabIndex = -1;
   document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(function(){ URL.revokeObjectURL(url); }, 500);
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 2000);
 }
 function csvCell(s){ s = String(s == null ? '' : s); if(/^[\s]*[=+\-@\t\r]/.test(s) && !/^-?\d+(\.\d+)?$/.test(s.trim())) s = "'" + s;   /* r1 code S6: a plain negative number stays a number */ return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }
 $('btnCsv').addEventListener('click', function(){
   if(!proOnly('Exporting the list')) return;
-  var p = cur(), v = p.veh, met = MET();
+  var p = cur(); if(!p) return;
+  var v = p.veh, met = MET();
   var lines = [['#', 'Item', 'Weight (' + uW() + ')', 'Where', 'Position (' + posWords(p) + '; negative = the other way)', 'Side', 'From the middle (' + uD() + ')', 'Front axle share (' + uW() + ')', 'Rear axle share (' + uW() + ')', 'In the load'].map(csvCell).join(',')];
   p.items.forEach(function(it, i){ var w = AX.itemWeight(it), s = AX.split(w, it.x, v.wb);
     lines.push([i + 1, it.name, plainNum(AX.wOut(w, met), 1), posPhrase(p, it.x), plainNum(inVal(posShow(p, it.x)), 0), it.y > 0.5 ? 'left' : it.y < -0.5 ? 'right' : 'middle', plainNum(inVal(Math.abs(it.y)), 0), plainNum(AX.wOut(s.f, met), 1), plainNum(AX.wOut(s.r, met), 1), it.off ? 'no' : 'yes'].map(csvCell).join(',')); });
@@ -1457,7 +1465,7 @@ $('fileIn').addEventListener('change', function(){
     var st = null; try{ st = cleanState(JSON.parse(rd.result)); }catch(e){}
     if(!st){ say('That file isn\'t an Axle Plan backup.'); return; }
     var seenSample = false; st.plans = st.plans.filter(function(p){ if(!p.sample) return true; if(seenSample || p.items.length > 20) return false; seenSample = true; return true; });   // r1 code N5
-    if(!find(st.cur) && st.plans.length) st.cur = st.plans[0].id;
+    if(!st.plans.some(function(p){ return p.id === st.cur; }) && st.plans.length) st.cur = st.plans[0].id;
     var mine = st.plans.filter(function(p){ return !p.sample; });
     if(!isPro() && (mine.length > FREE_PLANS || mine.some(function(p){ return p.items.length > FREE_ITEMS; }))){ proGate('A backup this big'); return; }
     if(S.plans.length && !confirm('Replace the ' + S.plans.length + ' plan' + (S.plans.length > 1 ? 's' : '') + ' here with the ' + st.plans.length + ' in the backup?')) return;
@@ -1490,15 +1498,15 @@ recheckPro();
 (function(){ if(!ownPlans().length) return; var d = lsGet('ap.uday', '');
   if(!d && LAST_EDIT){ var t = new Date(LAST_EDIT); d = t.getFullYear() + '-' + ('0' + (t.getMonth() + 1)).slice(-2) + '-' + ('0' + t.getDate()).slice(-2); lsSet('ap.uday', d); }
   if(d && d < today()) trackU('u-return'); })();
-window.addEventListener('resize', function(){ if(cur()) renderDraw(); });
+var resizeRaf = 0;
+window.addEventListener('resize', function(){ if(resizeRaf || !cur()) return; resizeRaf = requestAnimationFrame(function(){ resizeRaf = 0; if(cur()) renderDraw(); }); });
 try{ window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function(){ if(cur()) renderCalc(); }); }catch(e){}
 window.addEventListener('afterprint', function(){ $('sheet').innerHTML = ''; document.body.classList.remove('printing'); });
 /* with nothing in #sheet, printing shows the page itself rather than a blank sheet */
 /* pro-view only once someone is really here */
-try{ var seenPro = false, proIn = false;
-  var proSeen = function(){ if(proIn && HUMAN && !seenPro && !isPro()){ seenPro = true; trackEver('pro-view'); } };   // r2 N1: people, not visits
-  new IntersectionObserver(function(es){ es.forEach(function(x){ proIn = x.isIntersecting; proSeen(); }); }).observe($('proSec'));
-  onHuman.push(function(){ setTimeout(proSeen, 0); });
+try{ var seenPro = false, proIn = false, proObs = null;
+  var proSeen = function(){ if(isPro()){ if(proObs){ proObs.disconnect(); proObs = null; } return; } if(proIn && HUMAN && !seenPro){ seenPro = true; trackEver('pro-view'); if(proObs){ proObs.disconnect(); proObs = null; } } };   // r2 N1: people, not visits
+  if(!isPro()){ proObs = new IntersectionObserver(function(es){ es.forEach(function(x){ proIn = x.isIntersecting; proSeen(); }); }); proObs.observe($('proSec')); onHuman.push(function(){ setTimeout(proSeen, 0); }); }
 }catch(e){}
 if(/iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) $('iosNote').classList.remove('hide');
 if(GC_CODE){ var gs = document.createElement('script'); gs.async = true; gs.src = '//gc.zgo.at/count.js'; gs.setAttribute('data-goatcounter', 'https://' + GC_CODE + '.goatcounter.com/count'); if(SELFTEST) gs.setAttribute('data-goatcounter-settings', '{"no_onload": true}'); document.head.appendChild(gs); }
