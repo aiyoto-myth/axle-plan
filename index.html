@@ -13,6 +13,7 @@
 <meta property="og:url" content="https://samsbench.com/axle-plan/">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#f3efe6">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Crect x='1' y='9' width='32' height='14' rx='3' fill='%23f2b705' stroke='%2316181b' stroke-width='2'/%3E%3Crect x='5' y='20' width='7' height='9' rx='2' fill='%2316181b'/%3E%3Crect x='22' y='20' width='7' height='9' rx='2' fill='%2316181b'/%3E%3Cpath d='M8.5 4v6M25.5 4v6M5 4h7M22 4h7' stroke='%2316181b' stroke-width='2.5'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&display=swap" rel="stylesheet">
 <style>
@@ -232,10 +233,11 @@ dialog::backdrop{background:rgba(20,16,10,.55)}
       <select id="planPick" aria-label="Switch plan" class="hide"></select>
       <button type="button" class="btn small ghost" id="planCopy">Copy to try another layout</button>
       <button type="button" class="btn small ghost" id="planNew">New plan</button>
+      <button type="button" class="btn small ghost hide" id="planDel">Delete plan</button>
       <div class="seg" role="group" aria-label="Units"><button type="button" id="uUS" aria-pressed="true">lb · in</button><button type="button" id="uMet" aria-pressed="false">kg · mm</button></div>
     </div>
   </div>
-  <div class="samplebar hide" id="sampleBar">This is the sample van with made-up numbers, to show how it works. Drag things around. <button type="button" class="btn small" id="sampleToMine" style="margin-left:6px">Start my own plan</button></div>
+  <div class="samplebar hide" id="sampleBar">This is the sample van with made-up numbers, to show how it works. Drag things around. <button type="button" class="btn small" id="sampleToMine" style="margin-left:6px">Start my own plan</button> <button type="button" class="btn small ghost" id="sampleClear" style="margin-left:4px">Close sample</button></div>
 
   <div class="step"><i>1</i><h2>Your vehicle</h2></div>
   <div class="panel" id="vehPanel">
@@ -313,7 +315,7 @@ dialog::backdrop{background:rgba(20,16,10,.55)}
 
 <section id="proSec">
   <h2>Axle Plan Pro · first month free, then <span class="pp">$3</span> a month</h2>
-  <p style="margin:0">Free does one plan with up to <b id="freeN">15</b> items, with everything above. Pro is for working out the layout:</p>
+  <p style="margin:0"><b>Free</b> gives you 1 plan with up to <b id="freeN">15</b> items, live front &amp; rear axle estimates, interactive drag-and-drop placement, scale check, and printable scale sheets. <b>Pro</b> unlocks:</p>
   <ul>
     <li>As many plans as you like: copy a plan and try the batteries behind the driver's seat instead of under the bed, or the same build in a second vehicle.</li>
     <li>Compare plans side by side: front, rear and total against each rating.</li>
@@ -321,10 +323,10 @@ dialog::backdrop{background:rgba(20,16,10,.55)}
   </ul>
   <div id="proState"></div>
   <div id="proBuy">
-    <div class="row"><a class="btn" id="btnBuy" href="https://whop.com/checkout/ch_he0ueQruL85vGsW/" rel="noopener">Try Pro free for a month</a><span>Then <span class="pp">$3</span> a month. Cancel any time.</span></div>
+    <div class="row"><a class="btn" id="btnBuy" href="https://whop.com/checkout/ch_he0ueQruL85vGsW/" target="_blank" rel="noopener noreferrer">Try Pro free for a month</a><span>Then <span class="pp">$3</span> a month. Cancel any time on Whop; cancel in the first month and you pay nothing. 30-day refunds.</span></div>
     <p style="margin:8px 0 12px;font-size:15px">Secure checkout by Whop, a payment company. Card, Apple Pay or PayPal.</p>
     <label for="proKey"><b>Got a code from a blog, club or forum? Type it here. Already signed up? Enter the email you used at checkout.</b></label>
-    <div class="row" style="margin-top:6px"><input type="email" id="proKey" placeholder="you@example.com or code" style="flex:1 1 220px"><button type="button" class="btn ghost" id="btnUnlock">Unlock Pro</button></div>
+    <div class="row" style="margin-top:6px"><input type="text" id="proKey" autocomplete="email" spellcheck="false" placeholder="you@example.com or code" style="flex:1 1 220px"><button type="button" class="btn ghost" id="btnUnlock">Unlock Pro</button></div>
     <div id="proMsg" style="margin-top:6px" role="status"></div>
   </div>
 </section>
@@ -339,7 +341,7 @@ dialog::backdrop{background:rgba(20,16,10,.55)}
     <div class="row"><button type="button" class="btn small ghost" id="btnBackup">Save a backup file</button><label class="btn small ghost" for="fileIn" style="cursor:pointer">Load a backup</label><input type="file" id="fileIn" accept=".json,application/json" class="hide"></div>
     <span>Plans are kept in this browser. Nothing is uploaded.</span>
   </div>
-  <p style="margin:14px 0 0">How it works: each item's weight is shared between the axles by where it sits along the wheelbase (weight × distance from the front axle ÷ wheelbase goes on the rear axle, the rest on the front). Weight ahead of the front axle takes load off the rear; weight behind the rear axle, like a hitch rack, takes load off the front. It doesn't check tyres, hitch ratings, towing, braking, handling or the law where you drive. Axle Plan is a small tool from <a href="https://samsbench.com/">samsbench.com</a>.</p>
+  <p style="margin:14px 0 0">How it works: each item's weight is shared between the axles by where it sits along the wheelbase (weight × distance from the front axle ÷ wheelbase goes on the rear axle, the rest on the front). Weight ahead of the front axle takes load off the rear; weight behind the rear axle, like a hitch rack, takes load off the front. It doesn't check tyres, hitch ratings, towing, braking, handling or the law where you drive. All tools at <a href="https://samsbench.com/">samsbench.com</a>.</p>
   <p class="sb-contact" style="margin:10px 0 0;font-size:14px">Questions or refunds: <a href="mailto:sam@samsbench.com">sam@samsbench.com</a> · <a href="https://samsbench.com/privacy/">Privacy</a> · <a href="https://samsbench.com/terms/">Terms</a> · <a href="https://samsbench.com/refund/">Refunds (30 days)</a></p>
   <p id="noSave" class="err hide">This browser isn't saving. Private browsing does this, or the browser's storage is full. Save a backup file, and open the page in a normal window.</p>
   <p id="iosNote" class="hide" style="margin:10px 0 0">On iPhone and iPad, Safari clears a site's saved data after 7 days without a visit. Save a backup file now and then, or add this page to your Home Screen.</p>
@@ -980,6 +982,7 @@ $('items').addEventListener('click', function(e){
     ownEdit(); save(); renderItems(); renderCalc(); return;
   }
   if(SEL !== r.it.id){ select(r.it.id); }
+  if(e.target.closest('.no')){ try{ document.querySelector('.drawing').scrollIntoView({behavior: 'smooth', block: 'nearest'}); }catch(err){} }
 });
 $('items').addEventListener('focusin', function(e){ var r = rowItem(e.target); if(r && SEL !== r.it.id) select(r.it.id); });
 function select(id){
@@ -1259,6 +1262,7 @@ function renderBar(){
   $('planPick').classList.toggle('hide', S.plans.length < 2);
   $('sampleBar').classList.toggle('hide', !p.sample);
   $('planCopy').classList.toggle('hide', p.sample);
+  $('planDel').classList.toggle('hide', p.sample);
   $('btnCmp').classList.toggle('hide', own.length < 2 && !isPro());
 }
 $('planName').addEventListener('input', function(){ var p = cur(); p.name = this.value.slice(0, 80) || 'My build'; ownEdit(); save(); });
@@ -1266,6 +1270,18 @@ $('planName').addEventListener('change', function(){ renderBar(); });
 $('planPick').addEventListener('change', function(){ openPlan(this.value); });
 function canNewPlan(){ if(isPro() || ownPlans().length < FREE_PLANS) return true; proGate('A second plan'); return false; }
 $('planNew').addEventListener('click', function(){ if(!canNewPlan()) return; var p = blankPlan(); S.plans.push(p); openPlan(p.id); trackEver('tool-start'); scrollToApp(); });
+$('planDel').addEventListener('click', function(){
+  var p = cur(); if(!p || p.sample) return;
+  if(AX.isOwn(p) && !confirm('Delete "' + p.name + '"? This removes its items and vehicle numbers.')) return;
+  S.plans = S.plans.filter(function(x){ return x.id !== p.id; });
+  S.cur = S.plans.length ? S.plans[0].id : '';
+  SEL = ''; save(); renderAll(); say('Plan deleted.');
+});
+$('sampleClear').addEventListener('click', function(){
+  S.plans = S.plans.filter(function(x){ return !x.sample; });
+  S.cur = S.plans.length ? S.plans[0].id : '';
+  SEL = ''; save(); renderAll(); say('Sample closed.');
+});
 $('planCopy').addEventListener('click', function(){
   var p = cur(); if(!canNewPlan()) return;
   var c = AX.cleanPlan(JSON.parse(JSON.stringify(p))); c.id = newId('p'); c.name = (p.name + ' (copy)').slice(0, 80); c.items.forEach(function(it){ it.id = newId('i'); }); c.scale = null;
@@ -1294,8 +1310,13 @@ function proOnly(why){ if(isPro()) return true; proGate(why); return false; }
 $('btnCmp').addEventListener('click', function(){
   if(!proOnly('Comparing plans')) return;
   var cell = function(load, rating, near){ var st = AX.status(load, rating, near); return '<td>' + showW(load) + (rating > 0 ? ' <span class="tag ' + st + '">' + AX.pct(load, rating) + '%</span>' : '') + '</td>'; };
-  var rows = ownPlans().map(function(p){ var T = AX.totals(p.veh, p.items); return '<tr><td>' + esc(p.name) + '</td>' + (p.veh.wb > 0 && T.baseKnown ? cell(T.f, p.veh.gawrF, T.near) + cell(T.r, p.veh.gawrR, T.near) + cell(T.t, p.veh.gvwr, T.near) : '<td colspan="3">Needs the wheelbase and empty weights</td>') + '</tr>'; });
-  $('cmpBody').innerHTML = '<table class="cmp"><tr><th>Plan</th><th>Front (' + uW() + ')</th><th>Rear (' + uW() + ')</th><th>Total (' + uW() + ')</th></tr>' + rows.join('') + '</table>';
+  var own = ownPlans();
+  if(!own.length){
+    $('cmpBody').innerHTML = '<p>Start your own plan and copy it to compare layouts side by side.</p>';
+  } else {
+    var rows = own.map(function(p){ var T = AX.totals(p.veh, p.items); return '<tr><td>' + esc(p.name) + '</td>' + (p.veh.wb > 0 && T.baseKnown ? cell(T.f, p.veh.gawrF, T.near) + cell(T.r, p.veh.gawrR, T.near) + cell(T.t, p.veh.gvwr, T.near) : '<td colspan="3">Needs the wheelbase and empty weights</td>') + '</tr>'; });
+    $('cmpBody').innerHTML = '<table class="cmp"><tr><th>Plan</th><th>Front (' + uW() + ')</th><th>Rear (' + uW() + ')</th><th>Total (' + uW() + ')</th></tr>' + rows.join('') + '</table>' + (own.length < 2 ? '<p style="margin:8px 0 0;font-size:15px">Use "Copy to try another layout" above to add a second plan to compare.</p>' : '');
+  }
   trackEver('compare-view');
   try{ $('cmpDlg').showModal(); }catch(e){ $('cmpDlg').setAttribute('open', ''); }
 });
@@ -1305,15 +1326,16 @@ function download(name, text, type){
   a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click();
   setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 500);
 }
-function csvCell(s){ s = String(s); if(/^[=+\-@\t\r]/.test(s) && !/^-?\d+(\.\d+)?$/.test(s)) s = "'" + s;   /* r1 code S6: a plain negative number stays a number */ return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }
+function csvCell(s){ s = String(s == null ? '' : s); if(/^[\s]*[=+\-@\t\r]/.test(s) && !/^-?\d+(\.\d+)?$/.test(s.trim())) s = "'" + s;   /* r1 code S6: a plain negative number stays a number */ return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }
 $('btnCsv').addEventListener('click', function(){
   if(!proOnly('Exporting the list')) return;
   var p = cur(), v = p.veh, met = MET();
   var lines = [['#', 'Item', 'Weight (' + uW() + ')', 'Where', 'Position (' + posWords(p) + '; negative = the other way)', 'Side', 'From the middle (' + uD() + ')', 'Front axle share (' + uW() + ')', 'Rear axle share (' + uW() + ')', 'In the load'].map(csvCell).join(',')];
   p.items.forEach(function(it, i){ var w = AX.itemWeight(it), s = AX.split(w, it.x, v.wb);
     lines.push([i + 1, it.name, plainNum(AX.wOut(w, met), 1), posPhrase(p, it.x), plainNum(inVal(posShow(p, it.x)), 0), it.y > 0.5 ? 'left' : it.y < -0.5 ? 'right' : 'middle', plainNum(inVal(Math.abs(it.y)), 0), plainNum(AX.wOut(s.f, met), 1), plainNum(AX.wOut(s.r, met), 1), it.off ? 'no' : 'yes'].map(csvCell).join(',')); });
-  download('axle-plan-' + today() + '.csv', lines.join('\r\n'), 'text/csv');
+  download('axle-plan-' + today() + '.csv', lines.join('\r\n'), 'text/csv;charset=utf-8');
   trackEver('csv-export'); if(!p.sample && p.items.length) trackU('u-export');
+  say('CSV exported.');
 });
 function buildSheet(){
   var p = cur(); if(!p) return false;
@@ -1334,6 +1356,7 @@ function buildSheet(){
 }
 $('btnPrint').addEventListener('click', function(){
   var p = cur(); if(!buildSheet()) return;
+  document.body.classList.add('printing');
   if(!p.sample && weighted(p) >= 1 && AX.totals(p.veh, p.items).baseKnown){ trackEver('print-sheet'); trackU('u-export'); }   // r1 code S3: not on an empty plan
   setTimeout(function(){ window.print(); }, 50);
 });
@@ -1349,7 +1372,7 @@ function renderPro(){
 function proGate(why){
   track('pro-limit'); trackU('u-wall');
   try{ if($('cmpDlg').open) $('cmpDlg').close(); }catch(e){}
-  $('proMsg').innerHTML = '<p class="note">' + esc(why) + ' is part of Pro.</p>';
+  $('proMsg').innerHTML = '<p class="note">' + esc(why) + ' is part of Pro. Try Pro free for a month, then ' + PRICE + '/month (cancel any time).</p>';
   setTimeout(function(){ $('proSec').scrollIntoView({block: 'start'}); }, 50);
 }
 function sha256hex(s){
@@ -1384,10 +1407,10 @@ function unlock(){
 }
 var BUY_CLICKED = 0;
 $('btnBuy').addEventListener('click', function(e){
-  if(GC_CODE && !SELFTEST && !(window.goatcounter && window.goatcounter.count) && !e.ctrlKey && !e.metaKey && !e.shiftKey){   // counter not loaded yet: queue it and leave a moment later
+  if(this.target !== '_blank' && GC_CODE && !SELFTEST && !(window.goatcounter && window.goatcounter.count) && !e.ctrlKey && !e.metaKey && !e.shiftKey){   // counter not loaded yet: queue it and leave a moment later
     var go = this.href; e.preventDefault(); BUY_CLICKED++; if(EVER['buy-click']) track('buy-click-again'); else trackEver('buy-click'); setTimeout(function(){ location.href = go; }, 1500); return;
   }
-  BUY_CLICKED++; if(EVER['buy-click'] && !SELFTEST) trackNow('buy-click-again'); else { EVER['buy-click'] = 1; try{ localStorage.setItem('ap.ever', JSON.stringify(EVER)); }catch(e){} trackNow('buy-click'); }   // r1 M2 / r2 N1: one per browser, repeats counted apart
+  BUY_CLICKED++; if(EVER['buy-click'] && !SELFTEST){ if(window.goatcounter && window.goatcounter.count) trackNow('buy-click-again'); else track('buy-click-again'); } else { if(!SELFTEST){ EVER['buy-click'] = 1; try{ localStorage.setItem('ap.ever', JSON.stringify(EVER)); }catch(err){} } if(window.goatcounter && window.goatcounter.count) trackNow('buy-click'); else track('buy-click'); }   // r1 M2 / r2 N1: one per browser, repeats counted apart
 });
 $('btnUnlock').addEventListener('click', unlock);
 $('proKey').addEventListener('keydown', function(e){ if(e.key === 'Enter') unlock(); });
